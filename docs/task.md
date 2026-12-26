@@ -18,15 +18,17 @@ Order: B0 → B8, then B9 and the frontend. Deploy early (B0.7), so every phase 
 
 ## B0. Foundation
 
-- [~] B0.1 Create the git repo and public GitHub remote (after the brief unlocks), with `.gitignore` covering `.env`
-- [~] B0.2 Set up `backend/`: JavaScript (ES modules), `dev`, `start`, `lint` and `test` scripts
-- [~] B0.3 Add `docker-compose.yml` with Postgres and Redis
+- [x] B0.1 Create the git repo and public GitHub remote (after the brief unlocks), with `.gitignore` covering `.env` (2026-12-26)
+- [x] B0.2 Set up `backend/`: JavaScript (ES modules), `dev`, `start`, `lint` and `test` scripts (2026-12-26)
+- [x] B0.3 Add `docker-compose.yml` with Postgres and Redis (2026-12-26)
 - [x] B0.4 Add `config.js` (validated env, fails at startup if invalid) and `.env.example` (2026-12-26)
-- [~] B0.5 Add Postgres, Redis and queue clients, structured logging, graceful shutdown and `GET /health`
-- [~] B0.6 Add the migration runner and initial schema with all constraints and indexes
-- [ ] B0.7 Add the Dockerfile and deploy the skeleton to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
-- [~] B0.8 Add CI: lint, tests
+- [x] B0.5 Add Postgres, Redis and queue clients, structured logging, graceful shutdown and `GET /health` (2026-12-26)
+- [x] B0.6 Add the migration runner and initial schema with all constraints and indexes (2026-12-26)
+- [~] B0.7 Add the Dockerfile and deploy the skeleton to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
+  - Image builds and passes a local smoke test. Render deployment still to do.
+- [x] B0.8 Add CI: lint, tests (2026-12-26)
 - [~] B0.9 Run migrations at startup under a database lock, and set a free uptime monitor on `/health`
+  - Migrations at startup are done. The uptime monitor needs the public URL.
 
 **Done when:** `/health` is green locally and on the public URL.
 
