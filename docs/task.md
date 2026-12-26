@@ -1,0 +1,181 @@
+# Tasks
+
+Part 1 is the backend, Part 2 the frontend. Design details are in [project.md](project.md), rules in [rules.md](rules.md).
+
+## How to mark tasks
+
+- `[ ]` not done, `[~]` in progress, `[x]` done.
+- Mark a task `[x]` as soon as it is finished **and verified**, before starting the next one. Add the date: `- [x] B0.1 ... (2026-12-26)`.
+- If a task is blocked or only partly done, leave it `[~]` and add a short note under it.
+- A phase is complete when its **Done when** line has been checked by running it.
+- Add newly found work as a new task in the right phase.
+
+Order: B0 → B8, then B9 and the frontend. Deploy early (B0.7), so every phase is tested live.
+
+---
+
+# Part 1: Backend
+
+## B0. Foundation
+
+- [~] B0.1 Create the git repo and public GitHub remote (after the brief unlocks), with `.gitignore` covering `.env`
+- [~] B0.2 Set up `backend/`: JavaScript (ES modules), `dev`, `start`, `lint` and `test` scripts
+- [~] B0.3 Add `docker-compose.yml` with Postgres and Redis
+- [x] B0.4 Add `config.js` (validated env, fails at startup if invalid) and `.env.example` (2026-12-26)
+- [~] B0.5 Add Postgres, Redis and queue clients, structured logging, graceful shutdown and `GET /health`
+- [~] B0.6 Add the migration runner and initial schema with all constraints and indexes
+- [ ] B0.7 Add the Dockerfile and deploy the skeleton to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
+- [~] B0.8 Add CI: lint, tests
+- [~] B0.9 Run migrations at startup under a database lock, and set a free uptime monitor on `/health`
+
+**Done when:** `/health` is green locally and on the public URL.
+
+## B1. API base and auth (M1, 10 points)
+
+- [ ] B1.1 One error format for all errors, including validation, 404 and unexpected failures
+- [ ] B1.2 Zod validation on every route, with OpenAPI generated at `/docs`
+- [ ] B1.3 Register and login, passwords hashed with scrypt, admin created only from env
+- [ ] B1.4 JWT guard with role and ownership checks
+- [ ] B1.5 `POST /api/eval/actors` behind `EVAL_HOOKS_ENABLED`, exact response shape, bulk inserts, restaurants and riders placed around `near`
+- [ ] B1.6 Tests: wrong role, wrong owner, expired token, invalid body, eval hook returns 404 when disabled
+
+**Done when:** the tests pass and `/docs` lists every route.
+
+## B2. Orders (M2, 15 points)
+
+- [ ] B2.1 `POST /api/orders` with idempotency: same key and body returns the original order, same key with a different body returns 422
+- [ ] B2.2 `GET /api/orders/:id` and role-scoped, paginated `GET /api/orders`
+- [ ] B2.3 State machine as one transition table: from, to, role, condition
+- [ ] B2.4 `POST /api/orders/:id/status` under a row lock, writing `order_events`
+- [ ] B2.5 Cancellation rules
+- [ ] B2.6 Tests: every illegal transition is rejected; 20 parallel creates with one key make one order
+
+**Done when:** the tests pass.
+
+## B3. Payments (M6, 10 points)
+
+- [ ] B3.1 Verify the signature on the raw body in constant time, with a 300 second tolerance
+- [ ] B3.2 Record the event id and mark the order paid in one transaction, checking the amount
+- [ ] B3.3 Block ACCEPTED until the order is paid
+- [ ] B3.4 Mock provider script that sends a signed event
+- [ ] B3.5 Tests: forged, tampered, stale, repeated, parallel repeats, wrong amount, unknown order
+
+**Done when:** the tests pass.
+
+## B4. Rider locations (M3, 10 points)
+
+- [ ] B4.1 `POST /api/riders/:id/location` as a single Redis pipeline, no Postgres write
+- [ ] B4.2 Nearest online riders query: radius, sorted by distance, last seen within 60 seconds
+- [ ] B4.3 Periodic removal of stale riders from the GEO index
+- [ ] B4.4 Tests: nearest first, silent rider excluded, rider returns after a new ping
+
+**Done when:** the tests pass and a ping's latency has been measured under load.
+
+## B5. Dispatch (M4, G1, 20 points)
+
+- [ ] B5.1 Queue a dispatch job after the READY transaction commits
+- [ ] B5.2 Worker: lock the order, reserve a rider slot, create the offer in one transaction
+- [ ] B5.3 `GET /api/riders/:id/offers` with only live offers, exact response shape
+- [ ] B5.4 Accept endpoint: locked, checks expiry by the database clock, safe to repeat
+- [ ] B5.5 Expire offers after 30 seconds, free the slot, offer to the next rider
+- [ ] B5.6 Retry with backoff and a wider radius when no rider is available
+- [ ] B5.7 Sweeper for lost jobs and overdue offers
+- [ ] B5.8 Free the slot on delivery and on cancellation
+- [ ] B5.9 Race tests: parallel workers on one order, parallel accepts, accept against expiry, accept against cancel, many orders for one rider at capacity
+- [ ] B5.10 Simulator (G2): 200 orders and 100 moving riders by default, configurable, reports assignment times and any violation
+
+**Done when:** the race tests pass repeatedly, and a run of 100 riders and 300 orders in 2 minutes shows zero double assignments and zero capacity violations.
+
+## B6. Live tracking (M5, 15 points)
+
+- [ ] B6.1 SSE endpoint: ownership check, subscribe then snapshot, heartbeat, cleanup on disconnect
+- [ ] B6.2 Publish status changes and rider locations through Redis pub/sub
+- [ ] B6.3 Start sending rider location at assignment and stop at delivery
+- [ ] B6.4 ETA calculation with recalculation on each ping and status change
+- [ ] B6.5 Tests: events arrive in order, ETA falls as the rider approaches, another customer gets 403, connections do not leak
+
+**Done when:** the tests pass and a stream on the public URL is not buffered by the host's proxy.
+
+## B7. AI support (M7, 10 points)
+
+- [ ] B7.1 Delay reason rules over `order_events`
+- [ ] B7.2 Groq tool calls through `fetch`, with read-only tools bound to the caller's order; key and model from env
+- [ ] B7.3 `POST /api/support/ask` with timeout, status check, and template fallback on any failure or 429
+- [ ] B7.4 `GET /api/ops/delays` for admin
+- [ ] B7.5 Tests with a stubbed model: each status, late orders, wrong status from the model, rate limited, prompt injection, another customer's order, provider down
+
+**Done when:** no test can make the endpoint state a status that differs from the database.
+
+## B8. Hardening and delivery (10 points)
+
+- [ ] B8.1 README: setup, architecture, SSE usage, env variables, assumptions, answers to the walkthrough questions
+- [ ] B8.2 Security pass against [rules.md](rules.md), including `npm audit` and a secret scan of the git history
+- [ ] B8.3 Check query plans for the hot queries
+- [ ] B8.4 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret
+- [ ] B8.5 Run the simulator against the public URL and record the results in the README
+- [ ] B8.6 Check that the free Postgres will not expire before evaluation ends, and record the date
+- [ ] B8.7 Walk through every fixed contract item on the public URL
+
+**Done when:** every fixed endpoint works on the public URL, exactly as written in the brief.
+
+## B9. Bonus (+30)
+
+- [ ] B9.1 Rate limiting per user, with limits the evaluator's simulator does not hit
+- [ ] B9.2 Batching two orders on one route
+- [ ] B9.3 Surge-aware assignment
+- [ ] B9.4 Tests for each, then rerun the B5 race tests and simulator
+- [ ] B9.5 Deploy and show each one working live
+
+**Done when:** each feature is demonstrated on the public URL with no assignment violations.
+
+---
+
+# Part 2: Frontend (optional)
+
+Start only after B8 is complete.
+
+## F0. Foundation
+
+- [ ] F0.1 Set up `frontend/`: React, Vite, JavaScript, lint
+- [ ] F0.2 API client with the shared error format
+- [ ] F0.3 Login, role-based routing, token kept in memory
+- [ ] F0.4 Allow the frontend origin in the backend's CORS config, set from env
+
+**Done when:** each role can log in and sees its own page.
+
+## F1. Customer
+
+- [ ] F1.1 Place an order, reusing one idempotency key across retries
+- [ ] F1.2 Order list and details
+- [ ] F1.3 Live tracking: map, status timeline, ETA, reconnect (SSE read with `fetch`, so the token stays in the header)
+- [ ] F1.4 Support chat for an order
+
+**Done when:** a customer can follow an order from placement to delivery without refreshing.
+
+## F2. Restaurant
+
+- [ ] F2.1 Incoming orders with payment state
+- [ ] F2.2 Accept, mark ready, cancel
+
+**Done when:** a restaurant can take a paid order to READY.
+
+## F3. Rider
+
+- [ ] F3.1 Send location every 5 seconds while online
+- [ ] F3.2 Offers with a countdown, accept, and a clear message when one has expired
+- [ ] F3.3 Current orders: picked up, delivered
+
+**Done when:** a rider can complete a delivery from offer to drop-off.
+
+## F4. Ops
+
+- [ ] F4.1 Delay reasons view
+
+**Done when:** an admin can see late orders grouped by reason.
+
+## F5. Delivery
+
+- [ ] F5.1 Loading, empty and error states; keyboard and mobile checks
+- [ ] F5.2 Deploy as a free Render static site and link from the README
+
+**Done when:** the full flow works on the public URL across all roles.
