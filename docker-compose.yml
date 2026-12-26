@@ -1,0 +1,26 @@
+# Local development only. Ports are bound to localhost, so Postgres needs no password.
+# Host ports differ from the defaults to avoid clashing with other local installs.
+name: tomato-live
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: tomato
+      POSTGRES_DB: tomato
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["pgdata:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tomato"]
+      interval: 2s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--maxmemory-policy", "noeviction"]
+    ports: ["127.0.0.1:6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      retries: 20
+volumes:
+  pgdata:
