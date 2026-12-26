@@ -10,7 +10,7 @@ Part 1 is the backend, Part 2 the frontend. Design details are in [project.md](p
 - A phase is complete when its **Done when** line has been checked by running it.
 - Add newly found work as a new task in the right phase.
 
-Order: B0 → B8, then B9 and the frontend. Deploy early (B0.7), so every phase is tested live.
+Order: B0 → B9, then the frontend (F0 → F4), then deployment last (F5 and D). Until then, every phase is tested locally and in CI.
 
 ---
 
@@ -24,22 +24,20 @@ Order: B0 → B8, then B9 and the frontend. Deploy early (B0.7), so every phase 
 - [x] B0.4 Add `config.js` (validated env, fails at startup if invalid) and `.env.example` (2026-12-26)
 - [x] B0.5 Add Postgres, Redis and queue clients, structured logging, graceful shutdown and `GET /health` (2026-12-26)
 - [x] B0.6 Add the migration runner and initial schema with all constraints and indexes (2026-12-26)
-- [~] B0.7 Add the Dockerfile and deploy the skeleton to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
-  - Image builds and passes a local smoke test. Render deployment still to do.
+- [x] B0.7 Add the Dockerfile, and check the image runs locally (2026-12-26). Deployment moved to D1
 - [x] B0.8 Add CI: lint, tests (2026-12-26)
-- [~] B0.9 Run migrations at startup under a database lock, and set a free uptime monitor on `/health`
-  - Migrations at startup are done. The uptime monitor needs the public URL.
+- [x] B0.9 Run migrations at startup under a database lock (2026-12-26). Uptime monitor moved to D3
 
-**Done when:** `/health` is green locally and on the public URL.
+**Done when:** `/health` is green locally and in CI.
 
 ## B1. API base and auth (M1, 10 points)
 
-- [ ] B1.1 One error format for all errors, including validation, 404 and unexpected failures
-- [ ] B1.2 Zod validation on every route, with OpenAPI generated at `/docs`
-- [ ] B1.3 Register and login, passwords hashed with scrypt, admin created only from env
-- [ ] B1.4 JWT guard with role and ownership checks
-- [ ] B1.5 `POST /api/eval/actors` behind `EVAL_HOOKS_ENABLED`, exact response shape, bulk inserts, restaurants and riders placed around `near`
-- [ ] B1.6 Tests: wrong role, wrong owner, expired token, invalid body, eval hook returns 404 when disabled
+- [x] B1.1 One error format for all errors, including validation, 404 and unexpected failures (2026-12-26)
+- [x] B1.2 Zod validation on every route, with OpenAPI generated at `/docs` (2026-12-26)
+- [x] B1.3 Register and login, passwords hashed with scrypt, admin created only from env (2026-12-26)
+- [x] B1.4 JWT guard with role and ownership checks (2026-12-26)
+- [x] B1.5 `POST /api/eval/actors` behind `EVAL_HOOKS_ENABLED`, exact response shape, bulk inserts, restaurants and riders placed around `near` (2026-12-26)
+- [x] B1.6 Tests: wrong role, wrong owner, expired token, invalid body, eval hook returns 404 when disabled (2026-12-26)
 
 **Done when:** the tests pass and `/docs` lists every route.
 
@@ -96,7 +94,7 @@ Order: B0 → B8, then B9 and the frontend. Deploy early (B0.7), so every phase 
 - [ ] B6.4 ETA calculation with recalculation on each ping and status change
 - [ ] B6.5 Tests: events arrive in order, ETA falls as the rider approaches, another customer gets 403, connections do not leak
 
-**Done when:** the tests pass and a stream on the public URL is not buffered by the host's proxy.
+**Done when:** the tests pass and a stream delivers events without buffering locally.
 
 ## B7. AI support (M7, 10 points)
 
@@ -113,12 +111,8 @@ Order: B0 → B8, then B9 and the frontend. Deploy early (B0.7), so every phase 
 - [ ] B8.1 README: setup, architecture, SSE usage, env variables, assumptions, answers to the walkthrough questions
 - [ ] B8.2 Security pass against [rules.md](rules.md), including `npm audit` and a secret scan of the git history
 - [ ] B8.3 Check query plans for the hot queries
-- [ ] B8.4 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret
-- [ ] B8.5 Run the simulator against the public URL and record the results in the README
-- [ ] B8.6 Check that the free Postgres will not expire before evaluation ends, and record the date
-- [ ] B8.7 Walk through every fixed contract item on the public URL
 
-**Done when:** every fixed endpoint works on the public URL, exactly as written in the brief.
+**Done when:** every fixed endpoint works locally, exactly as written in the brief.
 
 ## B9. Bonus (+30)
 
@@ -126,15 +120,14 @@ Order: B0 → B8, then B9 and the frontend. Deploy early (B0.7), so every phase 
 - [ ] B9.2 Batching two orders on one route
 - [ ] B9.3 Surge-aware assignment
 - [ ] B9.4 Tests for each, then rerun the B5 race tests and simulator
-- [ ] B9.5 Deploy and show each one working live
 
-**Done when:** each feature is demonstrated on the public URL with no assignment violations.
+**Done when:** each feature is demonstrated locally with no assignment violations.
 
 ---
 
 # Part 2: Frontend (optional)
 
-Start only after B8 is complete.
+Start only after the backend phases are complete.
 
 ## F0. Foundation
 
@@ -175,9 +168,27 @@ Start only after B8 is complete.
 
 **Done when:** an admin can see late orders grouped by reason.
 
-## F5. Delivery
+## F5. Polish
 
 - [ ] F5.1 Loading, empty and error states; keyboard and mobile checks
-- [ ] F5.2 Deploy as a free Render static site and link from the README
 
-**Done when:** the full flow works on the public URL across all roles.
+**Done when:** the full flow works locally across all roles.
+
+---
+
+# Part 3: Deployment
+
+Start only when the backend and frontend are both ready.
+
+## D. Deploy
+
+- [ ] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
+- [ ] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin
+- [ ] D3 Set a free uptime monitor on `/health`
+- [ ] D4 Deploy the frontend as a free static site and link it from the README
+- [ ] D5 Check that a tracking stream on the public URL is not buffered by the host's proxy
+- [ ] D6 Run the simulator against the public URL and record the results in the README
+- [ ] D7 Check that the free Postgres will not expire before evaluation ends, and record the date
+- [ ] D8 Walk through every fixed contract item and each bonus feature on the public URL
+
+**Done when:** every fixed endpoint and the full frontend flow work on the public URL.

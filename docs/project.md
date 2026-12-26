@@ -20,6 +20,7 @@ Related: [task.md](task.md) (phased work), [rules.md](rules.md) (coding and secu
 | HTTP | Fastify + Zod | One schema gives validation and OpenAPI |
 | Source of truth | PostgreSQL | Row locks and constraints enforce the assignment guarantees |
 | Live state | Redis | GEO index for locations, pub/sub for tracking |
+| Tokens | JWT through `jose`, HS256, 24 hour expiry | Rules forbid hand-written cryptography; no dependencies of its own |
 | Queue | BullMQ on the same Redis | Delayed jobs cover the 30 second offer timeout |
 | Realtime | SSE | One-way traffic, plain HTTP, no extra library |
 | Tests | `node:test` | Built in |
@@ -98,12 +99,14 @@ Paths and shapes marked **fixed** come from the brief and must not change.
 | `POST /api/support/ask` | the order's customer, admin | **fixed** path |
 | `POST /api/eval/actors` | evaluator | **fixed**; exists only when `EVAL_HOOKS_ENABLED=true` |
 | `GET /docs` | public | **fixed**; OpenAPI |
-| `POST /api/auth/register`, `POST /api/auth/login` | public | Never lets a caller create an admin |
+| `POST /api/auth/register`, `POST /api/auth/login` | public | Return `{id, role, token}`. Never let a caller create an admin; the admin comes from env at startup |
 | `GET /api/orders` | any role | Own orders only, paginated |
 | `GET /api/ops/delays` | admin | Late orders grouped by reason |
 | `GET /health` | public | Checks Postgres and Redis |
 
 ### Eval actors
+
+Needs no token, so the flag stays off everywhere except where the evaluator runs. Riders and restaurants are scattered within about 2 km of `near`, and riders count as online from that moment. Returns 201.
 
 Request: `{"riders": n, "restaurants": n, "customers": n, "near": {"lat", "lng"}, "rider_capacity": 2}`
 
@@ -220,6 +223,10 @@ Haversine distance × a road factor ÷ average city speed, plus stop time.
 - Before pickup: the larger of remaining prep time and rider-to-restaurant travel, then restaurant-to-customer.
 - After pickup: rider-to-customer.
 - On a batched route, earlier stops are included.
+
+### Access control
+
+Routes are registered in one guarded scope. Each must declare `public`, or the roles allowed and whether `:id` must be the caller's own. A route that declares nothing stops the app from starting.
 
 ### Payment webhook
 
