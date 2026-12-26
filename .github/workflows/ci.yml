@@ -35,6 +35,11 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: backend/package-lock.json
+      - name: Generate throwaway secrets
+        run: |
+          echo "JWT_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "ADMIN_EMAIL=admin@example.com" >> "$GITHUB_ENV"
+          echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
       - run: npm ci
       - run: npm run lint
       - run: npm test
