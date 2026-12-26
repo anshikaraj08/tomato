@@ -10,7 +10,7 @@ Part 1 is the backend, Part 2 the frontend. Design details are in [project.md](p
 - A phase is complete when its **Done when** line has been checked by running it.
 - Add newly found work as a new task in the right phase.
 
-Order: B0 → B9, then the frontend (F0 → F4), then deployment last (F5 and D). Until then, every phase is tested locally and in CI.
+Order: B0 → B9, then the frontend (F0 → F5), then deployment last (D). Until then, every phase is tested locally and in CI.
 
 ---
 
@@ -131,46 +131,47 @@ Start only after the backend phases are complete.
 
 ## F0. Foundation
 
-- [ ] F0.1 Set up `frontend/`: React, Vite, JavaScript, lint
-- [ ] F0.2 API client with the shared error format
-- [ ] F0.3 Login, role-based routing, token kept in memory
-- [ ] F0.4 Allow the frontend origin in the backend's CORS config, set from env
+- [x] F0.1 Set up `frontend/`: React, Vite, JavaScript, lint (2026-12-27)
+- [x] F0.2 API client with the shared error format (2026-12-27)
+- [x] F0.3 Login, role-based routing, token kept in memory (2026-12-27)
+- [x] F0.4 Allow the frontend origin in the backend's CORS config, set from env (2026-12-27)
+- [x] F0.5 Add read-only `GET /api/restaurants` and `GET /api/restaurants/:id`, so customers can choose a restaurant and riders can find the pickup (2026-12-27)
 
 **Done when:** each role can log in and sees its own page.
 
 ## F1. Customer
 
-- [ ] F1.1 Place an order, reusing one idempotency key across retries
-- [ ] F1.2 Order list and details
-- [ ] F1.3 Live tracking: map, status timeline, ETA, reconnect (SSE read with `fetch`, so the token stays in the header)
-- [ ] F1.4 Support chat for an order
+- [x] F1.1 Place an order, reusing one idempotency key across retries (2026-12-27)
+- [x] F1.2 Order list and details (2026-12-27)
+- [x] F1.3 Live tracking: map, status timeline, ETA, reconnect (SSE read with `fetch`, so the token stays in the header) (2026-12-27)
+- [x] F1.4 Support chat for an order (2026-12-27)
 
 **Done when:** a customer can follow an order from placement to delivery without refreshing.
 
 ## F2. Restaurant
 
-- [ ] F2.1 Incoming orders with payment state
-- [ ] F2.2 Accept, mark ready, cancel
+- [x] F2.1 Incoming orders with payment state (2026-12-27)
+- [x] F2.2 Accept, mark ready, cancel (2026-12-27)
 
 **Done when:** a restaurant can take a paid order to READY.
 
 ## F3. Rider
 
-- [ ] F3.1 Send location every 5 seconds while online
-- [ ] F3.2 Offers with a countdown, accept, and a clear message when one has expired
-- [ ] F3.3 Current orders: picked up, delivered
+- [x] F3.1 Send location every 5 seconds while online (2026-12-27)
+- [x] F3.2 Offers with a countdown, accept, and a clear message when one has expired (2026-12-27)
+- [x] F3.3 Current orders: picked up, delivered (2026-12-27)
 
 **Done when:** a rider can complete a delivery from offer to drop-off.
 
 ## F4. Ops
 
-- [ ] F4.1 Delay reasons view
+- [x] F4.1 Delay reasons view (2026-12-27)
 
 **Done when:** an admin can see late orders grouped by reason.
 
 ## F5. Polish
 
-- [ ] F5.1 Loading, empty and error states; keyboard and mobile checks
+- [x] F5.1 Loading, empty and error states; keyboard and mobile checks (2026-12-27)
 
 **Done when:** the full flow works locally across all roles.
 
@@ -183,6 +184,7 @@ Start only when the backend and frontend are both ready.
 ## D. Deploy
 
 - [ ] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
+- [ ] D1a Decide how a customer pays on the public site: locally the page shows the `pay.js` command, but a deployed page has no payment step
 - [ ] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin
 - [ ] D2a Ask support questions with a real Groq key; so far the model has only been tested with a stub
 - [ ] D3 Set a free uptime monitor on `/health`

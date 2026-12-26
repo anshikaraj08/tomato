@@ -16,6 +16,15 @@ cp .env.example .env             # then fill in the empty values
 npm run dev                      # http://localhost:3000, API docs at /docs
 ```
 
+In a second terminal, start the website:
+
+```sh
+cd frontend
+npm ci
+cp .env.example .env
+npm run dev                      # http://localhost:5173
+```
+
 Migrations run at startup. The app refuses to start if a setting is missing.
 
 | Command (in `backend/`) | What it does |
@@ -24,6 +33,20 @@ Migrations run at startup. The app refuses to start if a setting is missing.
 | `npm run lint` | Lint and format check |
 | `npm run simulate -- --riders 100 --orders 300 --seconds 120` | Moving riders and paced orders against a running server; exits with an error on any double assignment or capacity violation |
 | `node --env-file=.env scripts/pay.js <order_id> <amount>` | Mock payment provider: sends one signed event |
+
+In `frontend/`, `npm test`, `npm run lint` and `npm run build` do the same for the website.
+
+## Try the full flow
+
+Use a separate browser window for each role. The token is kept in memory, so refreshing a page signs you out.
+
+1. Create a restaurant account and a rider account. Place the restaurant on the map, then set the rider's position nearby and go online.
+2. Create a customer account, choose a delivery point near the restaurant, and place an order.
+3. Pay with the `pay.js` command shown on the order page.
+4. As the restaurant, accept the order and mark it ready.
+5. As the rider, accept the offer within 30 seconds, then mark it picked up and delivered. The customer's page follows along live.
+
+The admin signs in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` to see late orders.
 
 ## Environment
 
@@ -36,7 +59,9 @@ Migrations run at startup. The app refuses to start if a setting is missing.
 | `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_URL` | AI support. With an invalid key, answers come from a template |
 | `EVAL_HOOKS_ENABLED` | Registers `POST /api/eval/actors`, which hands out tokens. Off by default |
 | `RATE_LIMIT_PER_MINUTE` | Requests per user per minute, default 1200 |
+| `CORS_ORIGINS` | Websites allowed to call the API from a browser, comma separated. Empty allows none |
 | `HOST`, `PORT`, `LOG_LEVEL` | Server basics |
+| `VITE_API_URL` (in `frontend/`) | Address of the API. Public, like every `VITE_` value |
 
 ## How it fits together
 

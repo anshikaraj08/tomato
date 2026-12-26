@@ -26,6 +26,7 @@ Related: [task.md](task.md) (phased work), [rules.md](rules.md) (coding and secu
 | Tests | `node:test` | Built in |
 | AI | Groq free plan, called with built-in `fetch` | Free, supports tool calls, no SDK needed |
 | Hosting | Render free plan: web service, Postgres, Key Value | App, database and Redis in one place at no cost |
+| Browser access | `@fastify/cors`, exact origins from `CORS_ORIGINS` | Maintained by the Fastify team |
 | Frontend | React + Vite, Leaflet map | Small and standard |
 
 One deployable: the API, worker and realtime gateway run in one process as separate modules.
@@ -67,6 +68,7 @@ acio/
 │   │       ├── auth/
 │   │       ├── orders/         includes the state machine
 │   │       ├── payments/
+│   │       ├── restaurants/    find and locate restaurants
 │   │       ├── riders/         locations and offers
 │   │       ├── dispatch/       worker, matching, sweeper
 │   │       ├── tracking/       SSE and ETA
@@ -101,6 +103,8 @@ Paths and shapes marked **fixed** come from the brief and must not change.
 | `GET /docs` | public | **fixed**; OpenAPI |
 | `POST /api/auth/register`, `POST /api/auth/login` | public | Return `{id, role, token}`. Never let a caller create an admin; the admin comes from env at startup |
 | `GET /api/orders` | any role | Own orders only, paginated |
+| `GET /api/restaurants?lat&lng` | any role | Up to 20 restaurants within 10 km, nearest first |
+| `GET /api/restaurants/:id` | any role | Its location, so a rider can find the pickup |
 | `GET /api/ops/delays` | admin | Late orders grouped by reason |
 | `GET /health` | public | Checks Postgres and Redis |
 
@@ -241,6 +245,14 @@ Routes are registered in one guarded scope. Each must declare `public`, or the r
 - The response carries the answer and the facts read from the database.
 - If the model fails, times out, is rate limited, or gives an answer that does not name the real status, names another one, or uses a number missing from the facts, a template built from the same facts is returned instead.
 - An order is late 45 minutes after it was placed: 3 for payment, 17 for the restaurant, 2 for assignment and 23 for delivery. The reason is the stage furthest over its share, computed by plain rules over `order_events`, not by the model: `PAYMENT_PENDING`, `RESTAURANT_SLOW`, `NO_RIDER_AVAILABLE`, `OFFERS_EXPIRED`, `RIDER_SLOW`, `NOT_LATE`.
+
+### Frontend
+
+- The token lives in memory only, so refreshing the page signs the user out. The page is chosen by the signed-in role; the server still enforces every rule.
+- Tracking reads the SSE stream with `fetch`. It reconnects with backoff after a drop or 40 seconds of silence, and starts again from the new snapshot.
+- An order keeps its idempotency key until its content changes or it succeeds, so pressing the button again after a lost answer cannot create a second order.
+- The fixed offers response has no expiry time, so the rider's countdown starts when the page first sees the offer. It can run a few seconds long, or start over after signing in again. The server decides.
+- Restaurants have no names and the brief has no menu, so the page shows short ids and a sample menu.
 
 ### Free hosting limits
 
