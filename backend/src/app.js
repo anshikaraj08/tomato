@@ -1,10 +1,29 @@
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
 import Fastify from 'fastify';
+import {
+  jsonSchemaTransform,
+  serializerCompiler,
+  validatorCompiler,
+} from 'fastify-type-provider-zod';
+import { z } from 'zod';
 import { config } from './config.js';
+import { guardRoutes } from './lib/auth.js';
 import { sql } from './lib/db.js';
+import { errorHandler, notFoundHandler } from './lib/errors.js';
 import { dispatchQueue } from './lib/queue.js';
 import { redis } from './lib/redis.js';
+import { authRoutes } from './modules/auth/routes.js';
+import { evalRoutes } from './modules/eval/routes.js';
 
 const HEALTH_TIMEOUT_MS = 3_000;
+const BODY_LIMIT_BYTES = 100_000;
+
+const health = z.object({
+  status: z.enum(['ok', 'down']),
+  postgres: z.boolean(),
+  redis: z.boolean(),
+});
 
 const isUp = (check) =>
   Promise.race([
@@ -12,26 +31,57 @@ const isUp = (check) =>
     new Promise((resolve) => setTimeout(resolve, HEALTH_TIMEOUT_MS, false).unref()),
   ]);
 
-export function buildApp() {
-  const app = Fastify({ logger: { level: config.LOG_LEVEL } });
+async function healthRoutes(app) {
+  app.get(
+    '/health',
+    { config: { public: true }, schema: { response: { 200: health, 503: health } } },
+    async (request, reply) => {
+      const logDown = (err) => {
+        request.log.error({ err }, 'health check failed');
+        return false;
+      };
+      const [postgres, redisUp] = await Promise.all([
+        isUp(sql`SELECT 1`).catch(logDown),
+        isUp(redis.ping()).catch(logDown),
+      ]);
+      const ok = postgres && redisUp;
+      return reply
+        .code(ok ? 200 : 503)
+        .send({ status: ok ? 'ok' : 'down', postgres, redis: redisUp });
+    },
+  );
+}
+
+export function buildApp({ evalHooks = config.EVAL_HOOKS_ENABLED } = {}) {
+  const app = Fastify({
+    logger: { level: config.LOG_LEVEL },
+    bodyLimit: BODY_LIMIT_BYTES,
+    frameworkErrors: errorHandler,
+  });
 
   // Without a listener these clients print connection errors outside the structured log.
   redis.on('error', (err) => app.log.error({ err }, 'redis error'));
   dispatchQueue.on('error', (err) => app.log.error({ err }, 'queue error'));
 
-  app.get('/health', async (request, reply) => {
-    const logDown = (err) => {
-      request.log.error({ err }, 'health check failed');
-      return false;
-    };
-    const [postgres, redisUp] = await Promise.all([
-      isUp(sql`SELECT 1`).catch(logDown),
-      isUp(redis.ping()).catch(logDown),
-    ]);
-    const ok = postgres && redisUp;
-    return reply
-      .code(ok ? 200 : 503)
-      .send({ status: ok ? 'ok' : 'down', postgres, redis: redisUp });
+  app.setValidatorCompiler(validatorCompiler);
+  app.setSerializerCompiler(serializerCompiler);
+  app.setErrorHandler(errorHandler);
+  app.setNotFoundHandler(notFoundHandler);
+
+  app.register(swagger, {
+    openapi: {
+      info: { title: 'Tomato Live', version: '1.0.0' },
+      components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer' } } },
+    },
+    transform: jsonSchemaTransform,
+  });
+  app.register(swaggerUi, { routePrefix: '/docs' });
+
+  app.register(async (api) => {
+    guardRoutes(api);
+    api.register(healthRoutes);
+    api.register(authRoutes);
+    if (evalHooks) api.register(evalRoutes);
   });
 
   app.addHook('onClose', async () => {
