@@ -239,6 +239,8 @@ test('docs list every route', async () => {
     '/api/orders/{id}/status',
     '/api/orders/{id}/track',
     '/api/payments/webhook',
+    '/api/restaurants',
+    '/api/restaurants/{id}',
     '/api/riders/{id}/location',
     '/api/riders/{id}/offers',
     '/api/riders/{id}/offers/{offerId}/accept',

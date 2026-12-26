@@ -33,6 +33,12 @@ describe('config', { concurrency: true }, () => {
     assert.match(stderr, /JWT_SECRET/);
   });
 
+  test('a CORS origin with a path or wildcard stops startup', async () => {
+    for (const CORS_ORIGINS of ['*', 'https://site.example/app']) {
+      assert.equal((await load({ ...valid, CORS_ORIGINS })).failed, true);
+    }
+  });
+
   test('an invalid value is never printed', async () => {
     const { failed, stderr } = await load({ ...valid, DATABASE_URL: 'mysql://u:hunter2@host/db' });
     assert.equal(failed, true);

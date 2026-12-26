@@ -1,3 +1,4 @@
+import cors from '@fastify/cors';
 import swagger from '@fastify/swagger';
 import swaggerUi from '@fastify/swagger-ui';
 import Fastify from 'fastify';
@@ -18,6 +19,7 @@ import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
 import { paymentRoutes } from './modules/payments/routes.js';
+import { restaurantRoutes } from './modules/restaurants/routes.js';
 import { riderRoutes } from './modules/riders/routes.js';
 import { supportRoutes } from './modules/support/routes.js';
 import { trackingRoutes } from './modules/tracking/routes.js';
@@ -74,6 +76,11 @@ export function buildApp({ evalHooks = config.EVAL_HOOKS_ENABLED } = {}) {
   app.setErrorHandler(errorHandler);
   app.setNotFoundHandler(notFoundHandler);
 
+  app.register(cors, {
+    origin: config.CORS_ORIGINS,
+    methods: ['GET', 'POST'],
+    allowedHeaders: ['Authorization', 'Content-Type', 'Idempotency-Key'],
+  });
   app.register(swagger, {
     openapi: {
       info: { title: 'Tomato Live', version: '1.0.0' },
@@ -89,6 +96,7 @@ export function buildApp({ evalHooks = config.EVAL_HOOKS_ENABLED } = {}) {
     api.register(authRoutes);
     api.register(orderRoutes);
     api.register(paymentRoutes);
+    api.register(restaurantRoutes);
     api.register(riderRoutes);
     api.register(trackingRoutes);
     api.register(supportRoutes);

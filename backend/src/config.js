@@ -14,6 +14,12 @@ const schema = z.object({
   GROQ_MODEL: z.string().min(1),
   GROQ_URL: z.url({ protocol: /^https$/ }),
   RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(1200),
+  // Exact origins, comma separated. Empty means no browser access from other sites.
+  CORS_ORIGINS: z
+    .string()
+    .default('')
+    .transform((list) => list.split(',').flatMap((origin) => origin.trim() || []))
+    .pipe(z.array(z.string().regex(/^https?:\/\/[^/*\s]+$/, 'must be origins without a path'))),
   EVAL_HOOKS_ENABLED: z.stringbool().default(false),
 });
 
