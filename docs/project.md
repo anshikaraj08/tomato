@@ -198,7 +198,7 @@ The accept is refused with 409 `OFFER_EXPIRED`. The check uses `expires_at` agai
 - Jobs are queued after the transaction commits and never run inside the HTTP request.
 - Jobs are safe to repeat, because each one rechecks state under the lock.
 - A sweeper runs every few seconds and requeues READY orders with no live offer, and expires overdue offers. This covers a crash between commit and enqueue.
-- With no candidate, the job retries with backoff and a wider radius, up to a limit. Riders who already let this order expire are tried again only after the others.
+- With no candidate, the job retries with backoff and a wider radius, up to 10 times; the sweeper then starts it again. Each expired offer also widens the radius, and riders who let this order expire are tried again only after the others.
 
 ### Location writes and scaling
 
@@ -210,7 +210,7 @@ The accept is refused with 409 `OFFER_EXPIRED`. The check uses `expires_at` agai
 
 ### Live tracking
 
-- Channels are `order:{id}` for status and `rider:{id}` for location. A ping publishes once, whatever the number of viewers.
+- Channels are `order:{id}` for status, `rider:{id}` for location and `route:{riderId}` for changes to a rider's set of orders. A ping publishes once, whatever the number of viewers, and one Redis connection per process receives for all of them.
 - The gateway subscribes first, then sends a snapshot, so no event is lost between the two.
 - Events: `snapshot`, `status`, `location`, `eta`, plus a heartbeat comment every 15 seconds. The stream closes on DELIVERED or CANCELLED.
 - Rider location is visible only from assignment until delivery.
@@ -233,14 +233,14 @@ Routes are registered in one guarded scope. Each must declare `public`, or the r
 1. Compute the HMAC over the raw body and compare in constant time. Mismatch returns 401.
 2. Reject a timestamp more than 300 seconds away from now with 401.
 3. In one transaction, insert the event id and mark the order paid. A repeated id returns 200 and changes nothing.
-4. The amount must equal the order total. A mismatch or unknown order is refused and not recorded, so a corrected retry still works.
+4. The amount must equal the order total. A mismatch (400) or unknown order (404) is refused and not recorded, so a corrected retry still works.
 
 ### AI support
 
 - The model gets read-only tools bound on the server to one order the caller is allowed to see. It never picks an arbitrary order id.
 - The response carries the answer and the facts read from the database.
-- If the model fails, times out, is rate limited, or names a status that differs from the database, a template built from the same facts is returned instead.
-- Delay reasons are computed by plain rules over `order_events`, not by the model: `PAYMENT_PENDING`, `RESTAURANT_SLOW`, `NO_RIDER_AVAILABLE`, `OFFERS_EXPIRED`, `RIDER_SLOW`, `NOT_LATE`.
+- If the model fails, times out, is rate limited, or gives an answer that does not name the real status, names another one, or uses a number missing from the facts, a template built from the same facts is returned instead.
+- An order is late 45 minutes after it was placed: 3 for payment, 17 for the restaurant, 2 for assignment and 23 for delivery. The reason is the stage furthest over its share, computed by plain rules over `order_events`, not by the model: `PAYMENT_PENDING`, `RESTAURANT_SLOW`, `NO_RIDER_AVAILABLE`, `OFFERS_EXPIRED`, `RIDER_SLOW`, `NOT_LATE`.
 
 ### Free hosting limits
 
@@ -260,9 +260,9 @@ Redis must use the `noeviction` policy, or queue jobs could be dropped under mem
 
 ### Bonus
 
-- **Batching:** prefer a rider with a free slot who is already collecting nearby and whose drop-off is close to the new one.
-- **Surge:** when waiting orders outnumber free riders in an area, widen the radius and serve the oldest orders first.
-- **Rate limiting:** Redis-backed, per user rather than per IP, because the evaluator sends all traffic from one address.
+- **Batching:** prefer a rider with a free slot who is already collecting within 0.5 km and whose drop-off is within 1.5 km of the new one.
+- **Surge:** when waiting orders outnumber free slots within 6 km, use the widest radius at once and serve the oldest order first, whichever order's job is running.
+- **Rate limiting:** Redis-backed, per user rather than per IP, because the evaluator sends all traffic from one address. 1,200 requests a minute per user by default, and 10 logins a minute per account.
 
 ## Assumptions to confirm
 

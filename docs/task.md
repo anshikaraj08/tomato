@@ -43,83 +43,83 @@ Order: B0 → B9, then the frontend (F0 → F4), then deployment last (F5 and D)
 
 ## B2. Orders (M2, 15 points)
 
-- [ ] B2.1 `POST /api/orders` with idempotency: same key and body returns the original order, same key with a different body returns 422
-- [ ] B2.2 `GET /api/orders/:id` and role-scoped, paginated `GET /api/orders`
-- [ ] B2.3 State machine as one transition table: from, to, role, condition
-- [ ] B2.4 `POST /api/orders/:id/status` under a row lock, writing `order_events`
-- [ ] B2.5 Cancellation rules
-- [ ] B2.6 Tests: every illegal transition is rejected; 20 parallel creates with one key make one order
+- [x] B2.1 `POST /api/orders` with idempotency: same key and body returns the original order, same key with a different body returns 422 (2026-12-26)
+- [x] B2.2 `GET /api/orders/:id` and role-scoped, paginated `GET /api/orders` (2026-12-26)
+- [x] B2.3 State machine as one transition table: from, to, role, condition (2026-12-26)
+- [x] B2.4 `POST /api/orders/:id/status` under a row lock, writing `order_events` (2026-12-26)
+- [x] B2.5 Cancellation rules (2026-12-26)
+- [x] B2.6 Tests: every illegal transition is rejected; 20 parallel creates with one key make one order (2026-12-26)
 
 **Done when:** the tests pass.
 
 ## B3. Payments (M6, 10 points)
 
-- [ ] B3.1 Verify the signature on the raw body in constant time, with a 300 second tolerance
-- [ ] B3.2 Record the event id and mark the order paid in one transaction, checking the amount
-- [ ] B3.3 Block ACCEPTED until the order is paid
-- [ ] B3.4 Mock provider script that sends a signed event
-- [ ] B3.5 Tests: forged, tampered, stale, repeated, parallel repeats, wrong amount, unknown order
+- [x] B3.1 Verify the signature on the raw body in constant time, with a 300 second tolerance (2026-12-26)
+- [x] B3.2 Record the event id and mark the order paid in one transaction, checking the amount (2026-12-26)
+- [x] B3.3 Block ACCEPTED until the order is paid (2026-12-26)
+- [x] B3.4 Mock provider script that sends a signed event (2026-12-26)
+- [x] B3.5 Tests: forged, tampered, stale, repeated, parallel repeats, wrong amount, unknown order (2026-12-26)
 
 **Done when:** the tests pass.
 
 ## B4. Rider locations (M3, 10 points)
 
-- [ ] B4.1 `POST /api/riders/:id/location` as a single Redis pipeline, no Postgres write
-- [ ] B4.2 Nearest online riders query: radius, sorted by distance, last seen within 60 seconds
-- [ ] B4.3 Periodic removal of stale riders from the GEO index
-- [ ] B4.4 Tests: nearest first, silent rider excluded, rider returns after a new ping
+- [x] B4.1 `POST /api/riders/:id/location` as a single Redis pipeline, no Postgres write (2026-12-26)
+- [x] B4.2 Nearest online riders query: radius, sorted by distance, last seen within 60 seconds (2026-12-26)
+- [x] B4.3 Periodic removal of stale riders from the GEO index (2026-12-26)
+- [x] B4.4 Tests: nearest first, silent rider excluded, rider returns after a new ping (2026-12-26)
 
 **Done when:** the tests pass and a ping's latency has been measured under load.
 
 ## B5. Dispatch (M4, G1, 20 points)
 
-- [ ] B5.1 Queue a dispatch job after the READY transaction commits
-- [ ] B5.2 Worker: lock the order, reserve a rider slot, create the offer in one transaction
-- [ ] B5.3 `GET /api/riders/:id/offers` with only live offers, exact response shape
-- [ ] B5.4 Accept endpoint: locked, checks expiry by the database clock, safe to repeat
-- [ ] B5.5 Expire offers after 30 seconds, free the slot, offer to the next rider
-- [ ] B5.6 Retry with backoff and a wider radius when no rider is available
-- [ ] B5.7 Sweeper for lost jobs and overdue offers
-- [ ] B5.8 Free the slot on delivery and on cancellation
-- [ ] B5.9 Race tests: parallel workers on one order, parallel accepts, accept against expiry, accept against cancel, many orders for one rider at capacity
-- [ ] B5.10 Simulator (G2): 200 orders and 100 moving riders by default, configurable, reports assignment times and any violation
+- [x] B5.1 Queue a dispatch job after the READY transaction commits (2026-12-26)
+- [x] B5.2 Worker: lock the order, reserve a rider slot, create the offer in one transaction (2026-12-26)
+- [x] B5.3 `GET /api/riders/:id/offers` with only live offers, exact response shape (2026-12-26)
+- [x] B5.4 Accept endpoint: locked, checks expiry by the database clock, safe to repeat (2026-12-26)
+- [x] B5.5 Expire offers after 30 seconds, free the slot, offer to the next rider (2026-12-26)
+- [x] B5.6 Retry with backoff and a wider radius when no rider is available (2026-12-26)
+- [x] B5.7 Sweeper for lost jobs and overdue offers (2026-12-26)
+- [x] B5.8 Free the slot on delivery and on cancellation (2026-12-26)
+- [x] B5.9 Race tests: parallel workers on one order, parallel accepts, accept against expiry, accept against cancel, many orders for one rider at capacity (2026-12-26)
+- [x] B5.10 Simulator (G2): 200 orders and 100 moving riders by default, configurable, reports assignment times and any violation (2026-12-26)
 
 **Done when:** the race tests pass repeatedly, and a run of 100 riders and 300 orders in 2 minutes shows zero double assignments and zero capacity violations.
 
 ## B6. Live tracking (M5, 15 points)
 
-- [ ] B6.1 SSE endpoint: ownership check, subscribe then snapshot, heartbeat, cleanup on disconnect
-- [ ] B6.2 Publish status changes and rider locations through Redis pub/sub
-- [ ] B6.3 Start sending rider location at assignment and stop at delivery
-- [ ] B6.4 ETA calculation with recalculation on each ping and status change
-- [ ] B6.5 Tests: events arrive in order, ETA falls as the rider approaches, another customer gets 403, connections do not leak
+- [x] B6.1 SSE endpoint: ownership check, subscribe then snapshot, heartbeat, cleanup on disconnect (2026-12-26)
+- [x] B6.2 Publish status changes and rider locations through Redis pub/sub (2026-12-26)
+- [x] B6.3 Start sending rider location at assignment and stop at delivery (2026-12-26)
+- [x] B6.4 ETA calculation with recalculation on each ping and status change (2026-12-26)
+- [x] B6.5 Tests: events arrive in order, ETA falls as the rider approaches, another customer gets 403, connections do not leak (2026-12-26)
 
 **Done when:** the tests pass and a stream delivers events without buffering locally.
 
 ## B7. AI support (M7, 10 points)
 
-- [ ] B7.1 Delay reason rules over `order_events`
-- [ ] B7.2 Groq tool calls through `fetch`, with read-only tools bound to the caller's order; key and model from env
-- [ ] B7.3 `POST /api/support/ask` with timeout, status check, and template fallback on any failure or 429
-- [ ] B7.4 `GET /api/ops/delays` for admin
-- [ ] B7.5 Tests with a stubbed model: each status, late orders, wrong status from the model, rate limited, prompt injection, another customer's order, provider down
+- [x] B7.1 Delay reason rules over `order_events` (2026-12-26)
+- [x] B7.2 Groq tool calls through `fetch`, with read-only tools bound to the caller's order; key and model from env (2026-12-26)
+- [x] B7.3 `POST /api/support/ask` with timeout, status check, and template fallback on any failure or 429 (2026-12-26)
+- [x] B7.4 `GET /api/ops/delays` for admin (2026-12-26)
+- [x] B7.5 Tests with a stubbed model: each status, late orders, wrong status from the model, rate limited, prompt injection, another customer's order, provider down (2026-12-26)
 
 **Done when:** no test can make the endpoint state a status that differs from the database.
 
 ## B8. Hardening and delivery (10 points)
 
-- [ ] B8.1 README: setup, architecture, SSE usage, env variables, assumptions, answers to the walkthrough questions
-- [ ] B8.2 Security pass against [rules.md](rules.md), including `npm audit` and a secret scan of the git history
-- [ ] B8.3 Check query plans for the hot queries
+- [x] B8.1 README: setup, architecture, SSE usage, env variables, assumptions, answers to the walkthrough questions (2026-12-26)
+- [x] B8.2 Security pass against [rules.md](rules.md), including `npm audit` and a secret scan of the git history (2026-12-26)
+- [x] B8.3 Check query plans for the hot queries (2026-12-26)
 
 **Done when:** every fixed endpoint works locally, exactly as written in the brief.
 
 ## B9. Bonus (+30)
 
-- [ ] B9.1 Rate limiting per user, with limits the evaluator's simulator does not hit
-- [ ] B9.2 Batching two orders on one route
-- [ ] B9.3 Surge-aware assignment
-- [ ] B9.4 Tests for each, then rerun the B5 race tests and simulator
+- [x] B9.1 Rate limiting per user, with limits the evaluator's simulator does not hit (2026-12-26)
+- [x] B9.2 Batching two orders on one route (2026-12-26)
+- [x] B9.3 Surge-aware assignment (2026-12-26)
+- [x] B9.4 Tests for each, then rerun the B5 race tests and simulator (2026-12-26)
 
 **Done when:** each feature is demonstrated locally with no assignment violations.
 
@@ -184,6 +184,7 @@ Start only when the backend and frontend are both ready.
 
 - [ ] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
 - [ ] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin
+- [ ] D2a Ask support questions with a real Groq key; so far the model has only been tested with a stub
 - [ ] D3 Set a free uptime monitor on `/health`
 - [ ] D4 Deploy the frontend as a free static site and link it from the README
 - [ ] D5 Check that a tracking stream on the public URL is not buffered by the host's proxy
