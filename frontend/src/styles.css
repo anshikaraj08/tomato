@@ -1,0 +1,296 @@
+:root {
+  --ink: #1f1a17;
+  --muted: #6b625c;
+  --line: #e4dcd5;
+  --page: #faf7f4;
+  --card: #fff;
+  --brand: #c8321f;
+  --green: #1d6b3a;
+  --green-soft: #e2f3e8;
+  --amber: #7a4b00;
+  --amber-soft: #fdf0d5;
+  --red-soft: #fdeae7;
+  font:
+    16px / 1.5 system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 1rem;
+}
+h1 {
+  font-size: 1.5rem;
+  margin: 0.5rem 0;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-weight: 700;
+  margin-right: auto;
+}
+.muted {
+  color: var(--muted);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.wide {
+  flex-basis: 100%;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 0 0 1rem;
+}
+.narrow {
+  max-width: 460px;
+  margin: 1rem auto;
+}
+.cards,
+.items {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+.items li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.15rem 0;
+}
+form,
+fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+form.row {
+  display: flex;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 0.5rem;
+}
+label {
+  display: grid;
+  gap: 0.25rem;
+}
+.choices {
+  max-height: 14rem;
+  overflow-y: auto;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+.choice input[type="number"] {
+  width: 5rem;
+}
+input,
+select,
+button {
+  font: inherit;
+  color: inherit;
+}
+input:not([type="radio"], [type="checkbox"]),
+select {
+  min-height: 44px;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #998e86;
+  border-radius: 8px;
+  background: #fff;
+  min-width: 0;
+}
+input:is([type="radio"], [type="checkbox"]) {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--brand);
+}
+button {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid #998e86;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+button.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  font-weight: 600;
+}
+button.danger {
+  color: var(--brand);
+  border-color: var(--brand);
+}
+button.quiet {
+  border-color: transparent;
+  background: none;
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+.note {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+  margin: 0.5rem 0;
+}
+.note.error {
+  background: var(--red-soft);
+  color: #8f1d0e;
+}
+.note ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.2rem;
+}
+code.block {
+  display: block;
+  margin-top: 0.4rem;
+  overflow-wrap: anywhere;
+}
+.badge {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.1rem 0.6rem;
+  border-radius: 99px;
+  background: #ece6e1;
+}
+.badge.delivered {
+  background: var(--green-soft);
+  color: var(--green);
+}
+.badge:is(.unpaid, .ready, .picked_up) {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.badge.cancelled {
+  background: var(--red-soft);
+  color: #8f1d0e;
+}
+.map {
+  height: 320px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  /* Keeps Leaflet's own layers below the rest of the page. */
+  isolation: isolate;
+}
+.pin {
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+.pin-rider {
+  border-color: var(--brand);
+}
+.timeline {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+@media (max-width: 480px) {
+  .timeline {
+    font-size: 0.72rem;
+  }
+}
+.timeline li {
+  padding-top: 0.5rem;
+  border-top: 4px solid var(--line);
+  color: var(--muted);
+}
+.timeline .done {
+  border-color: var(--green);
+  color: var(--ink);
+}
+.timeline [aria-current] {
+  font-weight: 700;
+}
+.eta strong {
+  font-size: 1.6rem;
+  margin-right: 0.5rem;
+}
+.chat p {
+  width: fit-content;
+  max-width: 85%;
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.8rem;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.chat .mine {
+  margin-left: auto;
+  background: var(--red-soft);
+}
+.chat .theirs {
+  background: #f1ece8;
+}
+.chat small {
+  display: block;
+}
+.offer {
+  padding: 0.4rem 0;
+}
+summary {
+  cursor: pointer;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.75rem;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.25rem;
+  border-top: 1px solid var(--line);
+}
