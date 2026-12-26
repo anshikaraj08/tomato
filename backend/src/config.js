@@ -9,6 +9,11 @@ const schema = z.object({
   JWT_SECRET: z.string().min(32),
   ADMIN_EMAIL: z.email().toLowerCase(),
   ADMIN_PASSWORD: z.string().min(12).max(128),
+  PAYMENT_WEBHOOK_SECRET: z.string().min(16),
+  GROQ_API_KEY: z.string().min(1),
+  GROQ_MODEL: z.string().min(1),
+  GROQ_URL: z.url({ protocol: /^https$/ }),
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(1).default(1200),
   EVAL_HOOKS_ENABLED: z.stringbool().default(false),
 });
 

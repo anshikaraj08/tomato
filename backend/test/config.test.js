@@ -16,6 +16,10 @@ const valid = {
   JWT_SECRET: randomBytes(32).toString('hex'),
   ADMIN_EMAIL: 'admin@example.com',
   ADMIN_PASSWORD: randomBytes(16).toString('hex'),
+  PAYMENT_WEBHOOK_SECRET: randomBytes(24).toString('hex'),
+  GROQ_API_KEY: randomBytes(16).toString('hex'),
+  GROQ_MODEL: 'stub',
+  GROQ_URL: 'https://groq.invalid',
 };
 
 describe('config', { concurrency: true }, () => {

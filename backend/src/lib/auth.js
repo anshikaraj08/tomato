@@ -1,6 +1,7 @@
 import { jwtVerify, SignJWT } from 'jose';
 import { config } from '../config.js';
 import { AppError, errorSchema } from './errors.js';
+import { limitRate } from './rate-limit.js';
 
 const ALGORITHM = 'HS256';
 const TOKEN_LIFETIME = '24h';
@@ -30,10 +31,11 @@ async function authenticate(request) {
   }
 }
 
-async function authorize(request) {
+async function authorize(request, reply) {
   const { public: isPublic, roles, self } = request.routeOptions.config;
   if (isPublic) return;
   await authenticate(request);
+  await limitRate(`user:${request.user.id}`, config.RATE_LIMIT_PER_MINUTE, request, reply);
   if (!roles.includes(request.user.role) || (self && request.params.id !== request.user.id)) {
     throw new AppError(403, 'FORBIDDEN', 'You do not have access to this resource');
   }

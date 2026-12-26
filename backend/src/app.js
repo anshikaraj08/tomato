@@ -9,12 +9,18 @@ import {
 import { z } from 'zod';
 import { config } from './config.js';
 import { guardRoutes } from './lib/auth.js';
+import { closeBus } from './lib/bus.js';
 import { sql } from './lib/db.js';
 import { errorHandler, notFoundHandler } from './lib/errors.js';
 import { dispatchQueue } from './lib/queue.js';
 import { redis } from './lib/redis.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
+import { orderRoutes } from './modules/orders/routes.js';
+import { paymentRoutes } from './modules/payments/routes.js';
+import { riderRoutes } from './modules/riders/routes.js';
+import { supportRoutes } from './modules/support/routes.js';
+import { trackingRoutes } from './modules/tracking/routes.js';
 
 const HEALTH_TIMEOUT_MS = 3_000;
 const BODY_LIMIT_BYTES = 100_000;
@@ -81,11 +87,17 @@ export function buildApp({ evalHooks = config.EVAL_HOOKS_ENABLED } = {}) {
     guardRoutes(api);
     api.register(healthRoutes);
     api.register(authRoutes);
+    api.register(orderRoutes);
+    api.register(paymentRoutes);
+    api.register(riderRoutes);
+    api.register(trackingRoutes);
+    api.register(supportRoutes);
     if (evalHooks) api.register(evalRoutes);
   });
 
   app.addHook('onClose', async () => {
     await dispatchQueue.close();
+    closeBus();
     redis.disconnect();
     await sql.end({ timeout: 5 });
   });

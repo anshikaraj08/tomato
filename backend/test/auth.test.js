@@ -205,6 +205,27 @@ test('the eval hook does not exist when its flag is off', async () => {
   assertError(res, 404, 'NOT_FOUND');
 });
 
+test('limits are per user and per login, and say when to retry', async () => {
+  const [busy, quiet] = [randomUUID(), randomUUID()];
+  const minute = Math.floor(Date.now() / 60_000);
+  for (const window of [minute, minute + 1]) {
+    await redis.set(`rate:user:${busy}:${window}`, config.RATE_LIMIT_PER_MINUTE, 'EX', 120);
+  }
+  const limited = await visit(busy, await issueToken({ id: busy, role: 'rider' }));
+  assertError(limited, 429, 'RATE_LIMITED');
+  assert.ok(Number(limited.headers['retry-after']) <= 60);
+  assert.equal(
+    (await visit(quiet, await issueToken({ id: quiet, role: 'rider' }))).statusCode,
+    200,
+  );
+
+  const email = newEmail();
+  for (const window of [minute, minute + 1]) {
+    await redis.set(`rate:login:${email}:${window}`, 10, 'EX', 120);
+  }
+  assertError(await post('/api/auth/login', { email, password }), 429, 'RATE_LIMITED');
+});
+
 test('docs list every route', async () => {
   assert.equal((await app.inject('/docs')).statusCode, 200);
   const spec = (await app.inject('/docs/json')).json();
@@ -212,6 +233,16 @@ test('docs list every route', async () => {
     '/api/auth/login',
     '/api/auth/register',
     '/api/eval/actors',
+    '/api/ops/delays',
+    '/api/orders',
+    '/api/orders/{id}',
+    '/api/orders/{id}/status',
+    '/api/orders/{id}/track',
+    '/api/payments/webhook',
+    '/api/riders/{id}/location',
+    '/api/riders/{id}/offers',
+    '/api/riders/{id}/offers/{offerId}/accept',
+    '/api/support/ask',
     '/health',
   ]);
   assert.ok(spec.paths['/api/auth/login'].post.requestBody);
