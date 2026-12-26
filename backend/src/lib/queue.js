@@ -1,7 +1,11 @@
 import { Queue } from 'bullmq';
 import { config } from '../config.js';
 
-export const dispatchQueue = new Queue('dispatch', {
-  connection: { url: config.REDIS_URL },
-  defaultJobOptions: { removeOnComplete: true, removeOnFail: 1000 },
+export const QUEUE_NAME = 'dispatch';
+export const connection = { url: config.REDIS_URL };
+
+export const dispatchQueue = new Queue(QUEUE_NAME, {
+  connection,
+  // Finished jobs are removed so their ids can be reused; the sweeper picks up anything failed.
+  defaultJobOptions: { removeOnComplete: true, removeOnFail: true },
 });

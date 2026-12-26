@@ -9,6 +9,7 @@
     "dev": "node --env-file=.env --watch src/server.js",
     "start": "node src/server.js",
     "migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+    "simulate": "node --env-file-if-exists=.env scripts/simulate.js",
     "lint": "biome check .",
     "test": "node --env-file-if-exists=.env --test \"test/**/*.test.js\""
   },

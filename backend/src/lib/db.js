@@ -1,7 +1,7 @@
 import postgres from 'postgres';
 import { config } from '../config.js';
 
-const MAX_CONNECTIONS = 10;
+const MAX_CONNECTIONS = 20;
 const CONNECT_TIMEOUT_SECONDS = 10;
 const STATEMENT_TIMEOUT_MS = 10_000;
 
