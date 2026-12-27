@@ -175,7 +175,7 @@ The stream ends on DELIVERED or CANCELLED. After a dropped connection, reconnect
 
 **In the product:** support answers use `openai/gpt-oss-20b` through Groq. Its tools, `get_order` and `get_delay`, are read-only and limited to one order. Every answer is checked against the database before it is shown.
 
-**In development:** this project was built with Claude Code, an AI coding agent, following the design, task list and rules in [docs/](docs/).
+**In development:** this project was built with an AI coding agent, following the design, task list and rules in [docs/](docs/).
 
 | Area | What the AI did | What I did |
 |---|---|---|

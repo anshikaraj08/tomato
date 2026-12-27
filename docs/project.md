@@ -50,7 +50,6 @@ One deployable: the API, worker and realtime gateway run in one process as separ
 
 ```
 acio/
-├── CLAUDE.md
 ├── README.md
 ├── docker-compose.yml          Postgres and Redis for local work
 ├── docs/                       project.md, task.md, rules.md
