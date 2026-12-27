@@ -49,6 +49,16 @@ Use a separate browser window for each role. The token is kept in memory, so ref
 
 To try it somewhere else, `npm run seed` creates restaurants and a rider near any point and prints their logins. The admin signs in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` to see late orders.
 
+## Deploy
+
+[render.yaml](render.yaml) creates the API, website, Postgres and Redis on Render's free plans.
+
+1. Push to GitHub. In Render, choose **New > Blueprint** and select this repository.
+2. Enter `PAYMENT_WEBHOOK_SECRET`, `GROQ_API_KEY` and `DEMO_PASSWORD` when asked. Render generates the other secrets.
+3. If Render gives a service a different address, correct `CORS_ORIGINS` and `VITE_API_URL` to match.
+
+The free database expires 30 days after it is created. After an evaluation, set `EVAL_HOOKS_ENABLED` to `false`.
+
 ## Environment
 
 | Variable | Purpose |

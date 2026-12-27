@@ -189,11 +189,11 @@ Start only when the backend and frontend are both ready.
 
 ## D. Deploy
 
-- [ ] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
+- [~] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
 - [ ] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin, demo mode and password set, on in both backend and frontend
 - [x] D2a Ask support questions with a real Groq key (2026-12-27, locally)
 - [ ] D3 Set a free uptime monitor on `/health`
-- [ ] D4 Deploy the frontend as a free static site and link it from the README
+- [~] D4 Deploy the frontend as a free static site and link it from the README
 - [ ] D5 Check that a tracking stream on the public URL is not buffered by the host's proxy
 - [ ] D6 Run the simulator against the public URL and record the results in the README
 - [ ] D7 Check that the free Postgres will not expire before evaluation ends, and record the date

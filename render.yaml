@@ -1,0 +1,80 @@
+# Render Blueprint: creates everything on free plans. See "Deploy" in README.md.
+# Service names become the public addresses, so CORS_ORIGINS and VITE_API_URL must match them.
+databases:
+  - name: tomato-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "18"
+    ipAllowList: [] # reachable only from Render
+
+services:
+  - type: keyvalue
+    name: tomato-redis
+    plan: free
+    region: singapore
+    maxmemoryPolicy: noeviction # queue jobs must never be dropped
+    ipAllowList: []
+
+  - type: web
+    name: tomato-anshikaraj08-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tomato-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: tomato-redis
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: admin@example.com
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false # Render asks for it once
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_URL
+        value: https://api.groq.com/openai/v1/chat/completions
+      - key: CORS_ORIGINS
+        value: https://tomato-anshikaraj08.onrender.com
+      - key: DEMO_ENABLED
+        value: "true"
+      - key: DEMO_PASSWORD
+        sync: false
+      # Hands out login tokens to anyone. The evaluator needs it; turn it off afterwards.
+      - key: EVAL_HOOKS_ENABLED
+        value: "true"
+
+  - type: web
+    name: tomato-anshikaraj08
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci --include=dev && npm run build
+    staticPublishPath: ./dist
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: VITE_API_URL
+        value: https://tomato-anshikaraj08-api.onrender.com
+      - key: VITE_DEMO_ENABLED
+        value: "true"
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
