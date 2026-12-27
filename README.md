@@ -4,7 +4,35 @@ Order dispatch and live tracking backend for food delivery. When food is ready, 
 
 **Live:** [website](https://tomato-anshikaraj08.onrender.com) · [API docs](https://tomato-anshikaraj08-api.onrender.com/docs). Demo logins are on the sign-in page. The free server sleeps when idle, so the first request can take about a minute.
 
-Design details are in [docs/project.md](docs/project.md).
+How it works and why: [ARCHITECTURE.md](ARCHITECTURE.md). API contract and assumptions: [docs/project.md](docs/project.md).
+
+## Test logins
+
+| Role | Email |
+|---|---|
+| Customer | `demo-customer@example.com` |
+| Restaurant | `demo-restaurant@example.com` |
+| Rider | `demo-rider@example.com` |
+
+The password is the same for all three and is shown on the [sign-in page](https://tomato-anshikaraj08.onrender.com), where **Use** fills in the form. It is kept out of the repository like any other password. You can also create your own accounts.
+
+## Feature status
+
+| Feature | Status |
+|---|---|
+| Accounts, roles and ownership checks | Done |
+| Orders with idempotency and a strict state machine | Done |
+| Signed payment webhook, safe to repeat | Done |
+| Rider positions and nearest-rider search | Done |
+| Dispatch with 30-second offers, tested under concurrency | Done |
+| Live tracking with ETA | Done |
+| AI support answers and delay reasons | Done, with a template when the model is unavailable |
+| Bonus: rate limits, batching, surge handling | Done |
+| Website for customer, restaurant, rider and admin | Done |
+| Real payments | Not built. The website has a demo pay button that takes no money |
+| Restaurant names and menus | Not built. The website shows short ids and a sample menu |
+| Offer notifications | Not built. The rider's page must be open |
+| Load test with 3,000 riders | Not done. Tested with 100 |
 
 ## Run it
 
@@ -80,6 +108,8 @@ The free database expires 30 days after it is created. After an evaluation, set 
 
 ## How it fits together
 
+Diagrams, data model and trade-offs are in [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ```
 customer / restaurant / rider / payment provider
                     |
@@ -140,3 +170,20 @@ The stream ends on DELIVERED or CANCELLED. After a dropped connection, reconnect
 | Capacity violations | 0 | 0 |
 | Food ready until a rider sees the offer (polling every second) | median 0.8 s, 95th percentile 1.7 s, slowest 2.9 s | median 2.8 s, 95th percentile 5.8 s, slowest 8.9 s |
 | Location ping | median 11 ms, 95th percentile 49 ms | median 1.6 s, 95th percentile 3.8 s |
+
+## AI usage log
+
+**In the product:** support answers use `openai/gpt-oss-20b` through Groq. Its tools, `get_order` and `get_delay`, are read-only and limited to one order. Every answer is checked against the database before it is shown.
+
+**In development:** this project was built with Claude Code, an AI coding agent, following the design, task list and rules in [docs/](docs/).
+
+| Area | What the AI did | What I did |
+|---|---|---|
+| Backend | Wrote the code, migrations and tests, phase by phase | Set the order of work, committed each phase |
+| Website | Wrote the pages and ran browser tests | Tried the flows by hand and reported problems |
+| Deployment | Wrote `render.yaml` and tested the public site | Set up Render and entered the secrets |
+| Documents | Wrote this README and ARCHITECTURE.md | Asked for them and directed changes |
+
+Problems found by hand and then fixed: ordering was a dead end when no restaurant was nearby, the support chat repeated the status after "ok", and the rider's pin could be off the map.
+
+Problems found by tests and review: an ignored offer could go straight back to the same rider, a large backlog could hide newer orders, and some characters in an item name caused a 500 error.
