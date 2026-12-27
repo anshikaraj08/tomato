@@ -40,9 +40,9 @@ export function DemoAccounts({ onChoose }) {
             ))}
           </ul>
           <p className="muted">
-            Open each account in its own window. The demo restaurant (DE300002) is where the map
-            opens, so choose “Use map centre” as the customer and the rider. These accounts are
-            shared, so do not enter anything private.
+            Open each account in its own window. The demo restaurant (DE300002) is in Bengaluru, so
+            press “Use demo area” as the customer and the rider. These accounts are shared, so do
+            not enter anything private.
           </p>
         </>
       )}

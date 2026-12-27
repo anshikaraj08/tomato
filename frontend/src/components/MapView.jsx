@@ -11,8 +11,8 @@ const SYMBOLS = { home: '🏠', restaurant: '🍽️', rider: '🛵' };
 const icon = (kind) =>
   L.divIcon({ className: `pin pin-${kind}`, html: SYMBOLS[kind], iconSize: [34, 34] });
 
-// markers: [{ id, kind, label, position: { lat, lng } }]
-export function MapView({ label, markers, onPick, onMove }) {
+// markers: [{ id, kind, label, position: { lat, lng } }]. A new `focus` value shows them all again.
+export function MapView({ label, markers, focus, onPick, onMove }) {
   const element = useRef(null);
   const map = useRef(null);
   const drawn = useRef(new Map());
@@ -22,7 +22,8 @@ export function MapView({ label, markers, onPick, onMove }) {
   });
 
   useEffect(() => {
-    const created = L.map(element.current).setView(CITY_CENTRE, ZOOM);
+    // A zoom animation still running would undo a move to the markers.
+    const created = L.map(element.current, { zoomAnimation: false }).setView(CITY_CENTRE, ZOOM);
     L.tileLayer(TILES, { maxZoom: 19, attribution: ATTRIBUTION }).addTo(created);
     const point = ({ lat, lng }) => L.latLng(lat, lng).wrap();
     created.on('click', (event) => handlers.current.onPick?.(point(event.latlng)));
@@ -36,9 +37,11 @@ export function MapView({ label, markers, onPick, onMove }) {
 
   // Compared by value, so a parent re-render does not move the map under the user.
   const content = JSON.stringify(markers);
+  const focused = useRef(focus);
   useEffect(() => {
     const wanted = new Map(JSON.parse(content).map((marker) => [marker.id, marker]));
-    let changed = false;
+    let changed = focused.current !== focus;
+    focused.current = focus;
     for (const [id, marker] of drawn.current) {
       if (wanted.has(id)) continue;
       marker.remove();
@@ -58,7 +61,7 @@ export function MapView({ label, markers, onPick, onMove }) {
     if (changed || !map.current.getBounds().contains(bounds)) {
       map.current.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
     }
-  }, [content]);
+  }, [content, focus]);
 
   return <section ref={element} className="map" aria-label={label} />;
 }
