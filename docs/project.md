@@ -107,6 +107,7 @@ Paths and shapes marked **fixed** come from the brief and must not change.
 | `GET /api/restaurants?lat&lng` | any role | Up to 20 restaurants within 10 km, nearest first |
 | `GET /api/restaurants/:id` | any role | Its location, so a rider can find the pickup |
 | `GET /api/ops/delays` | admin | Late orders grouped by reason |
+| `GET /` | public | Redirects to `/docs` |
 | `GET /health` | public | Checks Postgres and Redis |
 
 ### Eval actors

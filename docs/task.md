@@ -198,6 +198,7 @@ Start only when the backend and frontend are both ready.
 - [x] D5 Check that a tracking stream on the public URL is not buffered by the host's proxy (2026-12-27)
 - [x] D6 Run the simulator against the public URL and record the results in the README (2026-12-27)
 - [x] D6a Write ARCHITECTURE.md, and add test logins, feature status and an AI usage log to the README (2026-12-27)
+- [x] D6b Redirect the API's root address to `/docs`, instead of answering 404 (2026-12-27)
 - [~] D7 Check that the free Postgres will not expire before evaluation ends, and record the date
   - Created 2026-12-27, so it expires about 2027-01-26. The site must stay up until 2027-01-31, so replace or upgrade the database before 2027-01-26
 - [~] D8 Walk through every fixed contract item and each bonus feature on the public URL

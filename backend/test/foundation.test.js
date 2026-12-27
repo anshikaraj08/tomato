@@ -15,6 +15,12 @@ test('health reports both stores up', async () => {
   assert.deepEqual(res.json(), { status: 'ok', postgres: true, redis: true });
 });
 
+test('the root address opens the API docs', async () => {
+  const res = await app.inject('/');
+  assert.equal(res.statusCode, 302);
+  assert.equal(res.headers.location, '/docs');
+});
+
 test('parallel migrations are safe and apply nothing twice', async () => {
   assert.deepEqual(await Promise.all([migrate(), migrate(), migrate()]), [[], [], []]);
 });

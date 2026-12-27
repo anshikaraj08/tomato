@@ -97,6 +97,9 @@ export function buildApp({
 
   app.register(async (api) => {
     guardRoutes(api);
+    api.get('/', { config: { public: true }, schema: { hide: true } }, (_request, reply) =>
+      reply.redirect('/docs'),
+    );
     api.register(healthRoutes);
     api.register(authRoutes);
     api.register(orderRoutes);
