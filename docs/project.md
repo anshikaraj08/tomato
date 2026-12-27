@@ -58,7 +58,7 @@ acio/
 │   ├── Dockerfile
 │   ├── .env.example
 │   ├── migrations/             numbered .sql files
-│   ├── scripts/                migrate.js, simulate.js
+│   ├── scripts/                migrate, simulate, pay and seed
 │   ├── src/
 │   │   ├── server.js           starts HTTP and worker, graceful shutdown
 │   │   ├── app.js              builds Fastify, registers modules
@@ -103,6 +103,8 @@ Paths and shapes marked **fixed** come from the brief and must not change.
 | `GET /docs` | public | **fixed**; OpenAPI |
 | `POST /api/auth/register`, `POST /api/auth/login` | public | Return `{id, role, token}`. Never let a caller create an admin; the admin comes from env at startup |
 | `GET /api/orders` | any role | Own orders only, paginated |
+| `GET /api/auth/demo` | public | Demo only; exists only when `DEMO_ENABLED=true`. Lists the shared customer, restaurant and rider logins shown on the sign-in page; never an admin. The password comes from `DEMO_PASSWORD` and is public on purpose |
+| `POST /api/orders/:id/pay` | the order's customer | Demo only; exists only when `DEMO_ENABLED=true`. Records a payment without taking money |
 | `GET /api/restaurants?lat&lng` | any role | Up to 20 restaurants within 10 km, nearest first |
 | `GET /api/restaurants/:id` | any role | Its location, so a rider can find the pickup |
 | `GET /api/ops/delays` | admin | Late orders grouped by reason |
@@ -139,6 +141,7 @@ Every error, including validation and 404, has this shape:
 | 409 | Illegal transition, unpaid order, offer expired or already taken |
 | 422 | `Idempotency-Key` reused with a different body |
 | 429 | Rate limited |
+| 503 | Too many sign-ins or registrations at once |
 
 ## Order state machine
 
@@ -232,6 +235,8 @@ Haversine distance × a road factor ÷ average city speed, plus stop time.
 
 Routes are registered in one guarded scope. Each must declare `public`, or the roles allowed and whether `:id` must be the caller's own. A route that declares nothing stops the app from starting.
 
+Password hashing runs two at a time with a queue of 50, across all logins and registrations. A flood gets 503 instead of using all the CPU. This is not limited by address, because the evaluator uses one address.
+
 ### Payment webhook
 
 1. Compute the HMAC over the raw body and compare in constant time. Mismatch returns 401.
@@ -244,6 +249,7 @@ Routes are registered in one guarded scope. Each must declare `public`, or the r
 - The model gets read-only tools bound on the server to one order the caller is allowed to see. It never picks an arbitrary order id.
 - The response carries the answer and the facts read from the database.
 - If the model fails, times out, is rate limited, or gives an answer that does not name the real status, names another one, or uses a number missing from the facts, a template built from the same facts is returned instead.
+- A message that is only a greeting or a thank-you gets a short fixed reply, without calling the model.
 - An order is late 45 minutes after it was placed: 3 for payment, 17 for the restaurant, 2 for assignment and 23 for delivery. The reason is the stage furthest over its share, computed by plain rules over `order_events`, not by the model: `PAYMENT_PENDING`, `RESTAURANT_SLOW`, `NO_RIDER_AVAILABLE`, `OFFERS_EXPIRED`, `RIDER_SLOW`, `NOT_LATE`.
 
 ### Frontend

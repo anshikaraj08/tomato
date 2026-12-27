@@ -30,6 +30,7 @@ Migrations run at startup. The app refuses to start if a setting is missing.
 | Command (in `backend/`) | What it does |
 |---|---|
 | `npm test` | Integration tests on the real Postgres and Redis. Stop `npm run dev` first, because its worker would pick up the tests' orders |
+| `npm run seed -- --lat=12.97 --lng=77.59` | Creates demo restaurants and a rider near a point, on a running server |
 | `npm run lint` | Lint and format check |
 | `npm run simulate -- --riders 100 --orders 300 --seconds 120` | Moving riders and paced orders against a running server; exits with an error on any double assignment or capacity violation |
 | `node --env-file=.env scripts/pay.js <order_id> <amount>` | Mock payment provider: sends one signed event |
@@ -40,13 +41,13 @@ In `frontend/`, `npm test`, `npm run lint` and `npm run build` do the same for t
 
 Use a separate browser window for each role. The token is kept in memory, so refreshing a page signs you out.
 
-1. Create a restaurant account and a rider account. Place the restaurant on the map, then set the rider's position nearby and go online.
-2. Create a customer account, choose a delivery point near the restaurant, and place an order.
-3. Pay with the `pay.js` command shown on the order page.
-4. As the restaurant, accept the order and mark it ready.
+1. On the sign-in page, press **Use** next to the demo rider and sign in, then press **Use map centre** and **Go online**.
+2. Sign in as the demo customer in the second window, start a new order with **Use map centre**, and choose restaurant DE300002.
+3. Press **Pay (demo)** on the order page. No money is involved.
+4. Sign in as the demo restaurant in the third window, accept the order and mark it ready.
 5. As the rider, accept the offer within 30 seconds, then mark it picked up and delivered. The customer's page follows along live.
 
-The admin signs in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` to see late orders.
+To try it somewhere else, `npm run seed` creates restaurants and a rider near any point and prints their logins. The admin signs in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` to see late orders.
 
 ## Environment
 
@@ -59,9 +60,11 @@ The admin signs in with `ADMIN_EMAIL` and `ADMIN_PASSWORD` to see late orders.
 | `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_URL` | AI support. With an invalid key, answers come from a template |
 | `EVAL_HOOKS_ENABLED` | Registers `POST /api/eval/actors`, which hands out tokens. Off by default |
 | `RATE_LIMIT_PER_MINUTE` | Requests per user per minute, default 1200 |
+| `DEMO_ENABLED`, `DEMO_PASSWORD` | Adds shared demo accounts, their logins at `GET /api/auth/demo`, and `POST /api/orders/:id/pay` (payment without money). The password is shown on the sign-in page, so do not reuse it. Off by default |
 | `CORS_ORIGINS` | Websites allowed to call the API from a browser, comma separated. Empty allows none |
 | `HOST`, `PORT`, `LOG_LEVEL` | Server basics |
 | `VITE_API_URL` (in `frontend/`) | Address of the API. Public, like every `VITE_` value |
+| `VITE_DEMO_ENABLED` (in `frontend/`) | Shows the demo logins and pay button. Set it together with `DEMO_ENABLED` |
 
 ## How it fits together
 

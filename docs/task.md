@@ -172,6 +172,12 @@ Start only after the backend phases are complete.
 ## F5. Polish
 
 - [x] F5.1 Loading, empty and error states; keyboard and mobile checks (2026-12-27)
+- [x] F5.2 Refuse text the database cannot store, instead of answering 500 (2026-12-27)
+- [x] F5.3 Limit how many passwords are hashed at once (2026-12-27)
+- [x] F5.4 Demo pay button, behind a flag on both sides (2026-12-27)
+- [x] F5.6 Reply naturally to small talk in the support chat, instead of repeating the status (2026-12-27)
+- [x] F5.7 Demo accounts with their shared password on the sign-in page, behind the same demo flag as the pay button (2026-12-27)
+- [x] F5.5 Seed script for demo restaurants and a rider, and a helpful message when no restaurant is near (2026-12-27)
 
 **Done when:** the full flow works locally across all roles.
 
@@ -184,9 +190,8 @@ Start only when the backend and frontend are both ready.
 ## D. Deploy
 
 - [ ] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
-- [ ] D1a Decide how a customer pays on the public site: locally the page shows the `pay.js` command, but a deployed page has no payment step
-- [ ] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin
-- [ ] D2a Ask support questions with a real Groq key; so far the model has only been tested with a stub
+- [ ] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin, demo mode and password set, on in both backend and frontend
+- [x] D2a Ask support questions with a real Groq key (2026-12-27, locally)
 - [ ] D3 Set a free uptime monitor on `/health`
 - [ ] D4 Deploy the frontend as a free static site and link it from the README
 - [ ] D5 Check that a tracking stream on the public URL is not buffered by the host's proxy
