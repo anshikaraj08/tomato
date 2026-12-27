@@ -5,7 +5,15 @@ import { config } from '../src/config.js';
 import { sql } from '../src/lib/db.js';
 import { migrate } from '../src/lib/migrate.js';
 import { sign } from '../src/modules/payments/signature.js';
-import { app, call, createActors, paymentFor, placeOrder, sendEvent } from './helpers.js';
+import {
+  app,
+  call,
+  createActors,
+  paymentFor,
+  placeOrder,
+  sendEvent,
+  setStatus,
+} from './helpers.js';
 
 const secret = config.PAYMENT_WEBHOOK_SECRET;
 const now = () => Math.floor(Date.now() / 1000);
@@ -13,7 +21,7 @@ let actors, order;
 
 before(async () => {
   await migrate();
-  actors = await createActors({ restaurants: 1, customers: 1 });
+  actors = await createActors({ restaurants: 1, customers: 2 });
 });
 beforeEach(async () => {
   order = await placeOrder(actors.customers[0], actors.restaurants[0], actors.near);
@@ -26,6 +34,30 @@ const isPaid = async () =>
 test('a signed event marks the order paid', async () => {
   assert.equal((await sendEvent(paymentFor(order))).status, 200);
   assert.equal(await isPaid(), true);
+});
+
+test('a demo payment works once, for the customer who placed the order', async () => {
+  const pay = (user) => call(user, 'POST', `/api/orders/${order.id}/pay`);
+  const [customer, stranger] = actors.customers;
+  assert.equal((await pay(null)).status, 401);
+  assert.equal((await pay(stranger)).status, 403);
+  assert.equal((await pay(actors.restaurants[0])).status, 403);
+  assert.equal(await isPaid(), false);
+  for (const _ of [1, 2]) {
+    const { status, body } = await pay(customer);
+    assert.equal(status, 200);
+    assert.equal(body.paid, true);
+  }
+  const [{ count }] = await sql`SELECT count(*)::int FROM order_events
+    WHERE order_id = ${order.id} AND type = 'PAID'`;
+  assert.equal(count, 1);
+});
+
+test('a cancelled order cannot be paid by demo payment', async () => {
+  const [customer] = actors.customers;
+  await setStatus(customer, order, 'CANCELLED');
+  const res = await call(customer, 'POST', `/api/orders/${order.id}/pay`);
+  assert.equal(res.code, 'ORDER_CANCELLED');
 });
 
 test('forged, tampered, stale and missing signatures are refused', async () => {

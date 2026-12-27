@@ -15,9 +15,11 @@ import { sql } from './lib/db.js';
 import { errorHandler, notFoundHandler } from './lib/errors.js';
 import { dispatchQueue } from './lib/queue.js';
 import { redis } from './lib/redis.js';
+import { demoAuthRoutes } from './modules/auth/demo.js';
 import { authRoutes } from './modules/auth/routes.js';
 import { evalRoutes } from './modules/eval/routes.js';
 import { orderRoutes } from './modules/orders/routes.js';
+import { demoPaymentRoutes } from './modules/payments/demo.js';
 import { paymentRoutes } from './modules/payments/routes.js';
 import { restaurantRoutes } from './modules/restaurants/routes.js';
 import { riderRoutes } from './modules/riders/routes.js';
@@ -60,7 +62,10 @@ async function healthRoutes(app) {
   );
 }
 
-export function buildApp({ evalHooks = config.EVAL_HOOKS_ENABLED } = {}) {
+export function buildApp({
+  evalHooks = config.EVAL_HOOKS_ENABLED,
+  demo = config.DEMO_ENABLED,
+} = {}) {
   const app = Fastify({
     logger: { level: config.LOG_LEVEL },
     bodyLimit: BODY_LIMIT_BYTES,
@@ -100,6 +105,10 @@ export function buildApp({ evalHooks = config.EVAL_HOOKS_ENABLED } = {}) {
     api.register(riderRoutes);
     api.register(trackingRoutes);
     api.register(supportRoutes);
+    if (demo) {
+      api.register(demoAuthRoutes);
+      api.register(demoPaymentRoutes);
+    }
     if (evalHooks) api.register(evalRoutes);
   });
 

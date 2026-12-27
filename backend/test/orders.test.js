@@ -68,7 +68,14 @@ test('bad creates are refused', async () => {
   assert.equal((await create(randomUUID(), undefined, restaurant)).status, 403);
   assert.equal((await create(randomUUID(), undefined, null)).status, 401);
   assert.equal((await create(randomUUID(), orderBody({ id: randomUUID() }, near))).status, 404);
-  for (const patch of [{ items: [] }, { total: 1 }, { dropoff: { lat: 91, lng: 0 } }]) {
+  const [item] = orderBody(restaurant, near).items;
+  const unstorable = ['a\0b', '\ud800'].map((name) => ({ items: [{ ...item, name }] }));
+  for (const patch of [
+    ...unstorable,
+    { items: [] },
+    { total: 1 },
+    { dropoff: { lat: 91, lng: 0 } },
+  ]) {
     const body = { ...orderBody(restaurant, near), ...patch };
     assert.equal((await create(randomUUID(), body)).status, 400);
   }

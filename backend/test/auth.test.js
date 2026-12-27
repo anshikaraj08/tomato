@@ -11,9 +11,10 @@ import { sql } from '../src/lib/db.js';
 import { errorHandler } from '../src/lib/errors.js';
 import { migrate } from '../src/lib/migrate.js';
 import { redis } from '../src/lib/redis.js';
+import { ensureDemoAccounts } from '../src/modules/auth/demo.js';
 import { ensureAdmin } from '../src/modules/auth/service.js';
 
-const app = buildApp({ evalHooks: true });
+const app = buildApp({ evalHooks: true, demo: true });
 const guarded = Fastify();
 guarded.setErrorHandler(errorHandler);
 guarded.setSerializerCompiler(serializerCompiler);
@@ -199,10 +200,40 @@ test('eval actors can be created in bulk and at the edge of the map', async () =
   assert.equal(bulk.json().riders.length, 1000);
 });
 
-test('the eval hook does not exist when its flag is off', async () => {
-  const locked = buildApp({ evalHooks: false });
+test('eval and demo payment routes do not exist when their flags are off', async () => {
+  const locked = buildApp({ evalHooks: false, demo: false });
+  const pay = await locked.inject({ method: 'POST', url: `/api/orders/${randomUUID()}/pay` });
+  assertError(pay, 404, 'NOT_FOUND');
+  const demo = await locked.inject('/api/auth/demo');
+  assertError(demo, 404, 'NOT_FOUND');
   const res = await locked.inject({ method: 'POST', url: '/api/eval/actors', payload: { near } });
   assertError(res, 404, 'NOT_FOUND');
+});
+
+test('the listed demo accounts can log in, and none is an admin', async () => {
+  await ensureDemoAccounts();
+  await ensureDemoAccounts(); // every restart runs it again
+  const { password: shared, accounts } = (await app.inject('/api/auth/demo')).json();
+  assert.deepEqual(
+    accounts.map(({ role }) => role),
+    ['customer', 'restaurant', 'rider'],
+  );
+  for (const { role, email } of accounts) {
+    const res = await post('/api/auth/login', { email, password: shared });
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.json().role, role);
+  }
+});
+
+test('a flood of logins is turned away quickly, and logins work again after it', async () => {
+  const results = await Promise.all(
+    Array.from({ length: 80 }, () => post('/api/auth/login', { email: newEmail(), password })),
+  );
+  const refused = results.filter((r) => r.statusCode === 503);
+  assert.ok(refused.length > 0);
+  assertError(refused[0], 503, 'BUSY');
+  assert.ok(results.every((r) => [401, 503].includes(r.statusCode)));
+  assert.equal((await post('/api/auth/login', { email: newEmail(), password })).statusCode, 401);
 });
 
 test('limits are per user and per login, and say when to retry', async () => {
@@ -230,12 +261,14 @@ test('docs list every route', async () => {
   assert.equal((await app.inject('/docs')).statusCode, 200);
   const spec = (await app.inject('/docs/json')).json();
   assert.deepEqual(Object.keys(spec.paths).sort(), [
+    '/api/auth/demo',
     '/api/auth/login',
     '/api/auth/register',
     '/api/eval/actors',
     '/api/ops/delays',
     '/api/orders',
     '/api/orders/{id}',
+    '/api/orders/{id}/pay',
     '/api/orders/{id}/status',
     '/api/orders/{id}/track',
     '/api/payments/webhook',

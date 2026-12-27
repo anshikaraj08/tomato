@@ -6,7 +6,7 @@ import { issueToken } from '../src/lib/auth.js';
 import { sql } from '../src/lib/db.js';
 import { sign } from '../src/modules/payments/signature.js';
 
-export const app = buildApp({ evalHooks: true });
+export const app = buildApp({ evalHooks: true, demo: true });
 
 export async function call(user, method, url, payload, headers = {}) {
   const res = await app.inject({

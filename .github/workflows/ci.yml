@@ -42,6 +42,7 @@ jobs:
           echo "ADMIN_EMAIL=admin@example.com" >> "$GITHUB_ENV"
           echo "ADMIN_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
           echo "PAYMENT_WEBHOOK_SECRET=$(openssl rand -hex 24)" >> "$GITHUB_ENV"
+          echo "DEMO_PASSWORD=$(openssl rand -hex 8)" >> "$GITHUB_ENV"
           echo "GROQ_API_KEY=not-set" >> "$GITHUB_ENV"
           echo "GROQ_MODEL=stub" >> "$GITHUB_ENV"
           echo "GROQ_URL=https://groq.invalid" >> "$GITHUB_ENV"

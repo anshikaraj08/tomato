@@ -39,6 +39,12 @@ describe('config', { concurrency: true }, () => {
     }
   });
 
+  test('the demo needs its own password', async () => {
+    const { failed, stderr } = await load({ ...valid, DEMO_ENABLED: 'true' });
+    assert.equal(failed, true);
+    assert.match(stderr, /DEMO_PASSWORD/);
+  });
+
   test('an invalid value is never printed', async () => {
     const { failed, stderr } = await load({ ...valid, DATABASE_URL: 'mysql://u:hunter2@host/db' });
     assert.equal(failed, true);

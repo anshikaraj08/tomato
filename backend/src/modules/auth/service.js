@@ -8,17 +8,37 @@ import { AppError } from '../../lib/errors.js';
 const SCRYPT = { N: 2 ** 14, r: 8, p: 5 };
 const KEY_BYTES = 32;
 const SALT_BYTES = 16;
-const derive = promisify(scrypt);
+const scryptAsync = promisify(scrypt);
 
-async function hashPassword(password) {
+// Hashing is slow on purpose, so a flood of logins or registrations must not take over the CPU.
+const MAX_HASHING = 2;
+const MAX_WAITING = 50;
+let hashing = 0;
+const waiting = [];
+
+async function derive(password, salt) {
+  if (hashing < MAX_HASHING) hashing++;
+  else if (waiting.length < MAX_WAITING) await new Promise((resolve) => waiting.push(resolve));
+  else throw new AppError(503, 'BUSY', 'Too many sign-ins right now, try again shortly');
+  try {
+    return await scryptAsync(password, salt, KEY_BYTES, SCRYPT);
+  } finally {
+    const next = waiting.shift();
+    if (next)
+      next(); // hands this slot over
+    else hashing--;
+  }
+}
+
+export async function hashPassword(password) {
   const salt = randomBytes(SALT_BYTES);
-  const key = await derive(password, salt, KEY_BYTES, SCRYPT);
+  const key = await derive(password, salt);
   return `${salt.toString('base64')}:${key.toString('base64')}`;
 }
 
 async function verifyPassword(password, stored) {
   const [salt, key] = stored.split(':').map((part) => Buffer.from(part, 'base64'));
-  return timingSafeEqual(key, await derive(password, salt, KEY_BYTES, SCRYPT));
+  return timingSafeEqual(key, await derive(password, salt));
 }
 
 // Checked when the email is unknown, so response time does not reveal which emails exist.

@@ -1,11 +1,12 @@
 import { z } from 'zod';
 import { locationSchema } from '../../lib/geo.js';
+import { userText } from '../../lib/text.js';
 import { STATUSES } from './transitions.js';
 
 const MAX_PRICE = 10_000_000;
 
 const item = z.strictObject({
-  name: z.string().trim().min(1).max(200),
+  name: userText(200),
   quantity: z.number().int().min(1).max(100),
   price: z.number().int().min(0).max(MAX_PRICE),
 });
