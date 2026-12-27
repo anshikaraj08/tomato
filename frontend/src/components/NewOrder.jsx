@@ -7,7 +7,7 @@ import { MENU } from '../settings.js';
 import { ErrorNote } from './ErrorNote.jsx';
 import { LocationPicker } from './LocationPicker.jsx';
 
-const REFRESH_MS = 60_000;
+const REFRESH_MS = 10_000;
 const MAX_QUANTITY = 20;
 
 export function NewOrder({ onPlaced }) {
@@ -55,7 +55,19 @@ export function NewOrder({ onPlaced }) {
         {!dropoff && <p className="muted">Choose where to deliver first.</p>}
         {dropoff && !nearby.data && !nearby.error && <p className="muted">Looking nearby…</p>}
         {nearby.data && !restaurants.length && (
-          <p className="muted">No restaurants within 10 km of this point.</p>
+          <div className="note">
+            No restaurants have joined within 10 km of this point. Choose another point, or create a
+            restaurant account near here.
+            {import.meta.env.DEV && (
+              <>
+                {' '}
+                To add demo ones, run this in <code>backend/</code>:
+                <code className="block">
+                  npm run seed -- --lat={dropoff.lat.toFixed(4)} --lng={dropoff.lng.toFixed(4)}
+                </code>
+              </>
+            )}
+          </div>
         )}
         <div className="choices">
           {restaurants.map(({ id, distance_km }) => (

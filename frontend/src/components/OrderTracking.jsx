@@ -1,7 +1,8 @@
 import { useCallback, useEffect } from 'react';
 import { useSession } from '../api/session.js';
-import { formatTime, sentence } from '../format.js';
-import { useNow, usePolling, useRestaurants, useTracking } from '../hooks.js';
+import { formatMoney, formatTime, sentence } from '../format.js';
+import { useAction, useNow, usePolling, useRestaurants, useTracking } from '../hooks.js';
+import { DEMO } from '../settings.js';
 import { isFinal, STEPS } from '../tracking.js';
 import { ErrorNote } from './ErrorNote.jsx';
 import { MapView } from './MapView.jsx';
@@ -39,20 +40,24 @@ function Eta({ arrival }) {
   );
 }
 
-const Payment = ({ order }) => (
-  <div className="note">
-    Waiting for payment. The restaurant can accept the order once it is paid.
-    {import.meta.env.DEV && (
-      <>
-        {' '}
-        To pay locally, run this in <code>backend/</code>:
-        <code className="block">
-          node --env-file=.env scripts/pay.js {order.id} {order.total}
-        </code>
-      </>
-    )}
-  </div>
-);
+function Payment({ order, onPaid }) {
+  const { api } = useSession();
+  const pay = useAction(async () => {
+    await api.post(`/api/orders/${order.id}/pay`);
+    onPaid();
+  });
+  return (
+    <div className="note">
+      <p>Waiting for payment. The restaurant can accept the order once it is paid.</p>
+      {DEMO && (
+        <button type="button" className="primary" onClick={pay.run} disabled={pay.pending}>
+          {pay.pending ? 'Paying…' : `Pay ${formatMoney(order.total)} (demo)`}
+        </button>
+      )}
+      <ErrorNote error={pay.error} />
+    </div>
+  );
+}
 
 export function OrderTracking({ orderId }) {
   const { api } = useSession();
@@ -88,7 +93,7 @@ export function OrderTracking({ orderId }) {
       <section className="card">
         <OrderHeading order={order} />
         <Timeline status={order.status} />
-        {active && !order.paid && <Payment order={order} />}
+        {active && !order.paid && <Payment order={order} onPaid={reload} />}
         {active && arrival && <Eta arrival={arrival} />}
         {active && order.status === 'READY' && (
           <p>{rider ? 'A rider is on the way to the restaurant.' : 'Finding a rider…'}</p>

@@ -180,6 +180,9 @@ button:disabled {
   padding: 0.6rem 0.8rem;
   margin: 0.5rem 0;
 }
+.note p {
+  margin: 0 0 0.5rem;
+}
 .note.error {
   background: var(--red-soft);
   color: #8f1d0e;
@@ -276,6 +279,13 @@ code.block {
 }
 .chat small {
   display: block;
+}
+.items .demo {
+  align-items: center;
+  padding: 0.4rem 0;
+}
+code {
+  overflow-wrap: anywhere;
 }
 .offer {
   padding: 0.4rem 0;
