@@ -202,6 +202,6 @@ Start only when the backend and frontend are both ready.
 - [~] D7 Check that the free Postgres will not expire before evaluation ends, and record the date
   - Created 2026-12-27, so it expires about 2027-01-26. The site must stay up until 2027-01-31, so replace or upgrade the database before 2027-01-26
 - [~] D8 Walk through every fixed contract item and each bonus feature on the public URL
-  - Every fixed endpoint passed on 2026-12-27. AI answers work since the key was corrected. Still open: the admin's delay view, and the bonus features one by one
+  - Every fixed endpoint passed on 2026-12-27. AI answers work since the key was corrected. Batching, surge handling and rate limits passed on the public URL on 2026-12-27. Still open: the admin's delay view, signed in as the admin
 
 **Done when:** every fixed endpoint and the full frontend flow work on the public URL.
