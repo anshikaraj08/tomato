@@ -2,6 +2,8 @@
 
 Order dispatch and live tracking backend for food delivery. When food is ready, the nearest free rider is offered the order within seconds, no order ever goes to two riders, and the customer watches the rider move with an updating ETA.
 
+**Live:** [website](https://tomato-anshikaraj08.onrender.com) · [API docs](https://tomato-anshikaraj08-api.onrender.com/docs). Demo logins are on the sign-in page. The free server sleeps when idle, so the first request can take about a minute.
+
 Design details are in [docs/project.md](docs/project.md).
 
 ## Run it
@@ -41,8 +43,8 @@ In `frontend/`, `npm test`, `npm run lint` and `npm run build` do the same for t
 
 Use a separate browser window for each role. The token is kept in memory, so refreshing a page signs you out.
 
-1. On the sign-in page, press **Use** next to the demo rider and sign in, then press **Use map centre** and **Go online**.
-2. Sign in as the demo customer in the second window, start a new order with **Use map centre**, and choose restaurant DE300002.
+1. On the sign-in page, press **Use** next to the demo rider and sign in, then press **Use demo area** and **Go online**.
+2. Sign in as the demo customer in the second window, start a new order with **Use demo area**, and choose restaurant DE300002.
 3. Press **Pay (demo)** on the order page. No money is involved.
 4. Sign in as the demo restaurant in the third window, accept the order and mark it ready.
 5. As the rider, accept the offer within 30 seconds, then mark it picked up and delivered. The customer's page follows along live.
@@ -129,12 +131,12 @@ The stream ends on DELIVERED or CANCELLED. After a dropped connection, reconnect
 
 ## Simulator results
 
-Run locally on 2026-12-26 with 100 moving riders of capacity 2 and 300 orders arriving over 2 minutes. Riders ignored about 5% of offers on purpose.
+100 moving riders of capacity 2 and 300 orders arriving over 2 minutes. Riders ignored about 5% of offers on purpose. The public run includes internet travel time and used Render's free plan, which has a tenth of a CPU.
 
-| Measure | Result |
-|---|---|
-| Orders delivered | 300 of 300 |
-| Double assignments | 0 |
-| Capacity violations | 0 |
-| Food ready until a rider sees the offer (polling every second) | median 0.8 s, 95th percentile 1.7 s, slowest 2.9 s |
-| Location ping | median 11 ms, 95th percentile 49 ms |
+| Measure | Local, 2026-12-26 | Public URL, 2026-12-27 |
+|---|---|---|
+| Orders delivered | 300 of 300 | 300 of 300 |
+| Double assignments | 0 | 0 |
+| Capacity violations | 0 | 0 |
+| Food ready until a rider sees the offer (polling every second) | median 0.8 s, 95th percentile 1.7 s, slowest 2.9 s | median 2.8 s, 95th percentile 5.8 s, slowest 8.9 s |
+| Location ping | median 11 ms, 95th percentile 49 ms | median 1.6 s, 95th percentile 3.8 s |

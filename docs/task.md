@@ -176,6 +176,7 @@ Start only after the backend phases are complete.
 - [x] F5.3 Limit how many passwords are hashed at once (2026-12-27)
 - [x] F5.4 Demo pay button, behind a flag on both sides (2026-12-27)
 - [x] F5.6 Reply naturally to small talk in the support chat, instead of repeating the status (2026-12-27)
+- [x] F5.8 Keep the chosen position visible on the map, and add a demo area button (2026-12-27)
 - [x] F5.7 Demo accounts with their shared password on the sign-in page, behind the same demo flag as the pay button (2026-12-27)
 - [x] F5.5 Seed script for demo restaurants and a rider, and a helpful message when no restaurant is near (2026-12-27)
 
@@ -189,14 +190,17 @@ Start only when the backend and frontend are both ready.
 
 ## D. Deploy
 
-- [~] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region
-- [ ] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin, demo mode and password set, on in both backend and frontend
+- [x] D1 Deploy the backend to Render free: web service, Postgres, Key Value with `noeviction`, all in one region (2026-12-27)
+- [~] D2 Set production env: eval hooks on, webhook secret from the brief, strong JWT secret, admin login, Groq key, frontend origin, demo mode and password set, on in both backend and frontend
+  - The Groq key on Render needs checking: public answers come from the template, while the local key works
 - [x] D2a Ask support questions with a real Groq key (2026-12-27, locally)
 - [ ] D3 Set a free uptime monitor on `/health`
-- [~] D4 Deploy the frontend as a free static site and link it from the README
-- [ ] D5 Check that a tracking stream on the public URL is not buffered by the host's proxy
-- [ ] D6 Run the simulator against the public URL and record the results in the README
-- [ ] D7 Check that the free Postgres will not expire before evaluation ends, and record the date
-- [ ] D8 Walk through every fixed contract item and each bonus feature on the public URL
+- [x] D4 Deploy the frontend as a free static site and link it from the README (2026-12-27)
+- [x] D5 Check that a tracking stream on the public URL is not buffered by the host's proxy (2026-12-27)
+- [x] D6 Run the simulator against the public URL and record the results in the README (2026-12-27)
+- [~] D7 Check that the free Postgres will not expire before evaluation ends, and record the date
+  - Created 2026-12-27, so it expires about 2027-01-26. Compare with the evaluation dates
+- [~] D8 Walk through every fixed contract item and each bonus feature on the public URL
+  - Every fixed endpoint passed on 2026-12-27. Still open: AI answers, the admin's delay view, and the bonus features one by one
 
 **Done when:** every fixed endpoint and the full frontend flow work on the public URL.
