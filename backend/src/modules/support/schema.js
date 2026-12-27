@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { userText } from '../../lib/text.js';
 import { STATUSES } from '../orders/transitions.js';
 
 export const REASONS = [
@@ -12,7 +13,7 @@ export const REASONS = [
 
 export const askBody = z.strictObject({
   order_id: z.guid(),
-  question: z.string().trim().min(1).max(1000),
+  question: userText(1000),
 });
 
 export const askResponse = z.object({

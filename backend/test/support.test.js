@@ -102,6 +102,20 @@ test('evasive, foreign, invented or contradictory answers fall back', async () =
   }
 });
 
+test('small talk gets a short reply without the model, and real questions never do', async () => {
+  const order = await newOrder();
+  stubModel(TRUTHFUL.PLACED);
+  for (const text of ['ok', 'OK fine!', 'Thanks 👍', 'thank you so much', 'Hi there']) {
+    const { body } = await ask(order, text);
+    assert.match(body.answer, /^(Happy to help|Hello)/, text);
+    assert.equal(body.facts.status, 'PLACED');
+  }
+  assert.equal(requests.length, 0);
+  for (const text of ['ok where is it?', 'hi, is it late', 'thanks but cancel it', '???']) {
+    assert.equal((await ask(order, text)).body.answer, TRUTHFUL.PLACED, text);
+  }
+});
+
 test('any provider failure falls back to the same facts', async () => {
   const order = await newOrder();
   for (const failure of [429, 500, new Error('down'), ['get_order']]) {

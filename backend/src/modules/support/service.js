@@ -1,7 +1,7 @@
 import { sql } from '../../lib/db.js';
 import { getOrder } from '../orders/service.js';
 import { getEta } from '../tracking/service.js';
-import { isFaithful, templateAnswer } from './answer.js';
+import { isFaithful, smallTalk, templateAnswer } from './answer.js';
 import { explainDelay, PROMISE_MINUTES } from './delays.js';
 import { askModel } from './model.js';
 
@@ -32,6 +32,8 @@ export async function answerQuestion({ order_id: orderId, question }, user, log)
 
   await getOrder(orderId, user);
   let facts = await readFacts();
+  const reply = smallTalk(question);
+  if (reply) return { answer: reply, source: 'template', facts };
   let answer = null;
   try {
     answer = await askModel(question, facts);

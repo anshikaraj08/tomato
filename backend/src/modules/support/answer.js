@@ -29,6 +29,23 @@ export function templateAnswer(facts) {
   return parts.join(' ');
 }
 
+const only = (words) => new RegExp(`^(?:(?:${words})(?: |$))+$`);
+const GREETING = only('hi+|hello|hey+|good (?:morning|afternoon|evening)|there');
+const THANKS = only(
+  'ok+|okay|k|fine|good|great|cool|nice|perfect|alright|all right|got it|thanks?|thank you|thx|ty|so much|bye',
+);
+
+// A fixed reply when the whole message is a greeting or a thank-you, with nothing to look up.
+export function smallTalk(question) {
+  const text = question
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+  if (GREETING.test(text)) return 'Hello! What would you like to know about your order?';
+  if (THANKS.test(text)) return 'Happy to help! Ask me any time about your order.';
+  return null;
+}
+
 // Words that claim each status. Deliberately broad: a false alarm only means the template is used.
 const CLAIMS = {
   PLACED: /\b(placed|received|awaiting|waiting for)\b/,
